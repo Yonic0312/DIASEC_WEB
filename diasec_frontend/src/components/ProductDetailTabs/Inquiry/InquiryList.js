@@ -13,7 +13,7 @@ const InquiryList = ({ pid }) => {
     const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
 
     const refreshInquiries = useCallback(() => {
-        fetch(`${API}/inquiry/list?pid=${pid}`)
+        fetch(`${API}/inquiry/list?pid=${pid}`, { credentials: 'include' })
             .then((res) => res.json())
             .then((data) => setInquiries(data))
             .catch((err) => console.error('문의 목록 불러오기 실패', err));
@@ -31,10 +31,7 @@ const InquiryList = ({ pid }) => {
 
     // 비공개 글 클릭
     const handleClick = (inq, idx) => {
-        if (inq.isPrivate == 1 &&
-            member?.role !== "ADMIN" &&
-            member?.id !== inq.id
-        ) {
+        if (inq.isPrivate == 1 && inq.content == null) {
             toast.error("비공개 문의는 문의 작성자와 관리자만 열람할 수 있습니다.");
             return;
         }
@@ -63,7 +60,7 @@ const InquiryList = ({ pid }) => {
 
             toast.success("답변이 등록되었습니다.");
             // 등록 후 리스트 갱신
-            const updated = await fetch(`${API}/inquiry/list?pid=${pid}`).then(res => res.json());
+            const updated = await fetch(`${API}/inquiry/list?pid=${pid}`, { credentials: 'include' }).then(res => res.json());
             setInquiries(updated);
             setAnswerInputs(prev => ({ ...prev, [iid]: null}));
         } catch (err) {
@@ -364,7 +361,7 @@ const InquiryList = ({ pid }) => {
 
             {inquiryModalOpen && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+                    className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50"
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="inquiry-modal-title"

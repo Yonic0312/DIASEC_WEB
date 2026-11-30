@@ -6,11 +6,14 @@ import java.util.Collections;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Param;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.diasec.diasec_backend.dao.InquiryMapper;
+import com.diasec.diasec_backend.security.CustomUserDetails;
 import com.diasec.diasec_backend.util.ImageUtil;
 import com.diasec.diasec_backend.vo.InquiryVo;
 import com.diasec.diasec_backend.vo.MemberVo;
@@ -40,9 +43,51 @@ public class InquiryService {
     }
 
     // 문의사항 리스트 가져오기
-    public List<InquiryVo> getInquiriesByProduct(Long pid) {
-        return inquiryMapper.selectInquiriesByPid(pid);
+    public List<InquiryVo> getInquiriesByProduct(Long pid, Authentication authentication) {
+        List<InquiryVo> list = inquiryMapper.selectInquiriesByPid(pid);
+        String viewerId = resolveViewerId(authentication);
+        boolean admin = isAdmin(authentication);
+        for (InquiryVo inq : list) {
+            if (!"1".equals(String.valueOf(inq.getIsPrivate()))) continue;
+            boolean owner = viewerId != null && viewerId.equals(inq.getId());
+            if (!admin && !owner) {
+                inq.setContent(null);
+                inq.setAnswer(null);
+            }
+        }
+        return list;
     }
+
+    private boolean isAdmin(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+            || "anonymousUser".equals(authentication.getPrincipal())) {
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+            .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
+    private String resolveViewerId(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+            || "anonymousUser".equals(authentication.getPrincipal())) {
+            return null;
+        }
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof CustomUserDetails userDetails) {
+            return userDetails.getMember().getId();
+        }
+        if (principal instanceof OAuth2User oAuth2User) {
+            MemberVo member = memberService.findByProviderUid(
+                oAuth2User.getAttribute("provider"),
+                oAuth2User.getAttribute("providerUid"));
+            if (member == null) {
+                member = memberService.findWebMemberByEmail(oAuth2User.getAttribute("email"));
+            }
+            return member != null ? member.getId() : null;
+        }
+        return null;
+    }
+    
 
     public void registerAnswer(Long iid, String adminId, String content) {
 
@@ -71,7 +116,7 @@ public class InquiryService {
             return;
         }
 
-        String inquiryType =
+        String inquiryType = 
             (inquiry.getPid() != null && inquiry.getPid() > 0) ? "상품문의" : "1:1 문의";
         String title = inquiry.getTitle() != null ? inquiry.getTitle() : "";
 
