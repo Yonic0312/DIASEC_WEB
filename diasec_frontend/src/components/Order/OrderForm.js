@@ -899,7 +899,7 @@ const OrderForm = () => {
                     <div
                         key={index}
                         className="
-                            flex flex-row w-full h-full
+                            flex flex-row w-full h-full border-b border-gray-200
                             px-2 md:px-5 
                             py-2">
                         <div className="
