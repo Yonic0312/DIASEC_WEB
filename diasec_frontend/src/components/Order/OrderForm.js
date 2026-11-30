@@ -19,6 +19,30 @@ import {
     SITE_PRICE_TEXT,
 } from '../common/SitePriceDisplay';
 
+const ORDER_FORM_DRAFT_KEY = 'orderFormContactDraft';
+
+function readOrderFormDraft() {
+    try {
+        const nav = performance.getEntriesByType('navigation')[0];
+        const reloadedThisForm =
+            nav?.type === 'reload' &&
+            typeof nav.name === 'string' &&
+            nav.name.includes('/orderForm');
+
+        if (!reloadedThisForm) {
+            sessionStorage.removeItem(ORDER_FORM_DRAFT_KEY);
+            return null;
+        }
+
+        const raw = sessionStorage.getItem(ORDER_FORM_DRAFT_KEY);
+        if (!raw) return null;
+        const draft = JSON.parse(raw);
+        return draft && typeof draft === 'object' ? draft : null;
+    } catch {
+        return null;
+    }
+}
+
 const OrderForm = () => {
     const API = process.env.REACT_APP_API_BASE;
     const navigate = useNavigate();
@@ -45,9 +69,20 @@ const OrderForm = () => {
     const isGuest = location.state?.isGuest || !member;
     const [guestPwdMatch, setGuestPwdMatch] = useState(null);
 
+    const [reloadDraft] = useState(() => readOrderFormDraft());
+
     // 비회원 주문조회 비밀번호
-    const [guestPassword, setGuestPassword] = useState('');
-    const [guestPasswordConfirm, setGuestPasswordConfirm] = useState('');
+    const [guestPassword, setGuestPassword] = useState(reloadDraft?.guestPassword ?? '');
+    const [guestPasswordConfirm, setGuestPasswordConfirm] = useState(reloadDraft?.guestPasswordConfirm ?? '');
+
+    const [phone1, setPhone1] = useState(reloadDraft?.phone1 ?? '010');
+    const [phone2, setPhone2] = useState(reloadDraft?.phone2 ?? '');
+    const [phone3, setPhone3] = useState(reloadDraft?.phone3 ?? '');
+    const [ordererName, setOrdererName] = useState(reloadDraft?.ordererName ?? '');
+    
+    const [emailLocal, setEmailLocal] = useState(reloadDraft?.emailLocal ?? '');
+    const [emailDomain, setEmailDomain] = useState(reloadDraft?.emailDomain ?? 'naver.com');
+    const [customDomain, setCustomDomain] = useState(reloadDraft?.customDomain ?? '');
 
     useEffect(() => {
         if (!isGuest) return;
@@ -60,22 +95,23 @@ const OrderForm = () => {
         setGuestPwdMatch(guestPassword === guestPasswordConfirm);
     }, [isGuest, guestPassword, guestPasswordConfirm]);
 
-    const [paymentMethod, setPaymentMethod] = useState('');
-
     // 기본 로그인 사용자 정보
-    const [phone1, setPhone1] = useState('010');
-    const [phone2, setPhone2] = useState('');
-    const [phone3, setPhone3] = useState('');
-    const [ordererName, setOrdererName] = useState('');
     const [ordererPhone, setOrdererPhone] = useState('');
     const [credit, setCredit] = useState('');
-    const [buyerRequest, setBuyerRequest] = useState('');
-    const [deliveryMessage, setDeliveryMessage] = useState('');
+    const skipSavedRecipientFill = useRef(reloadDraft?.isSameAsOrderer === false);
+    const skipSavedAddressFill = useRef(
+        Boolean(reloadDraft?.postcode || reloadDraft?.address || reloadDraft?.detailAddress)
+    );
+
+    const [paymentMethod, setPaymentMethod] = useState(reloadDraft?.paymentMethod ?? '');
+
+    const [buyerRequest, setBuyerRequest] = useState(reloadDraft?.buyerRequest ?? '');
+    const [deliveryMessage, setDeliveryMessage] = useState(reloadDraft?.deliveryMessage ?? '');
 
     // 배송 수신자 번호
-    const [recipientPhone1, setRecipientPhone1] = useState('010');
-    const [recipientPhone2, setRecipientPhone2] = useState('');
-    const [recipientPhone3, setRecipientPhone3] = useState('');
+    const [recipientPhone1, setRecipientPhone1] = useState(reloadDraft?.recipientPhone1 ?? '010');
+    const [recipientPhone2, setRecipientPhone2] = useState(reloadDraft?.recipientPhone2 ?? '');
+    const [recipientPhone3, setRecipientPhone3] = useState(reloadDraft?.recipientPhone3 ?? '');
 
     useEffect(() => {
         if (member) {
@@ -92,11 +128,6 @@ const OrderForm = () => {
             }
         }
     }, [member]);
-
-    // 이메일 입력
-    const [ emailLocal, setEmailLocal ] = useState('');
-    const [ emailDomain, setEmailDomain ] = useState('naver.com');
-    const [ customDomain, setCustomDomain ] = useState('');
 
     useEffect(() => {
         if (member?.email) {
@@ -128,11 +159,23 @@ const OrderForm = () => {
                     setAddressList(res.data);
                     const defaultAddr = res.data.find(addr => addr.isDefault);
                     if (defaultAddr) {
+                        setCredit(defaultAddr.credit);
+                    }
+
+                    if (skipSavedAddressFill.current) {
+                        const kept = reloadDraft?.selectedCno != null
+                            ? res.data.find(addr => Number(addr.cno) === Number(reloadDraft.selectedCno))
+                            : null;
+                        setSelectedAddress(kept || null);
+                        if (!kept) skipSavedAddressFill.current = false;
+                        return;
+                    }
+
+                    if (defaultAddr) {
                         setSelectedAddress(defaultAddr);
                         setPostcode(defaultAddr.postcode || '');
                         setAddress(defaultAddr.address || '');
                         setDetailAddress(defaultAddr.detailAddress || '');
-                        setCredit(defaultAddr.credit);
                     }
                 })
                 .catch(err => console.error("배송지 불러오기 실패", err));
@@ -144,20 +187,35 @@ const OrderForm = () => {
         }
     }, [member]);
 
-    const [recipient, setRecipient] = useState('');
-    const [postcode, setPostcode] = useState('');
-    const [address, setAddress] = useState('');
-    const [detailAddress, setDetailAddress] = useState('');
-    const [isSameAsOrderer, setIsSameAsOrderer] = useState(true);
+    const [recipient, setRecipient] = useState(reloadDraft?.recipient ?? '');
+    const [postcode, setPostcode] = useState(reloadDraft?.postcode ?? '');
+    const [address, setAddress] = useState(reloadDraft?.address ?? '');
+    const [detailAddress, setDetailAddress] = useState(reloadDraft?.detailAddress ?? '');
+    const [isSameAsOrderer, setIsSameAsOrderer] = useState(reloadDraft?.isSameAsOrderer ?? true)
+
+    // 크레딧 계산
+    const [usedCredit, setUsedCredit] = useState(() => Number(reloadDraft?.usedCredit) || 0);
+    const [useFullCredit, setUseFullCredit] = useState(Boolean(reloadDraft?.useFullCredit));
+    const FULL_CREDIT_PAYMENT_METHOD = '적립금';
 
     useEffect(() => {
         if (!selectedAddress) return;
 
-        setPostcode(selectedAddress.postcode || '');
-        setAddress(selectedAddress.address || '');
-        setDetailAddress(selectedAddress.detailAddress || '');
+        if (!skipSavedAddressFill.current) {
+            setPostcode(selectedAddress.postcode || '');
+            setAddress(selectedAddress.address || '');
+            setDetailAddress(selectedAddress.detailAddress || '');
+        } else {
+            skipSavedAddressFill.current = false;
+        }
+        
 
         if (isSameAsOrderer) return;
+
+        if (skipSavedRecipientFill.current) {
+            skipSavedRecipientFill.current = false;
+            return;
+        }
 
         setRecipient(selectedAddress.recipient || '');
         const raw = (selectedAddress.recipientPhone || selectedAddress.phone || '').replace(/\s+/g, '-');
@@ -168,17 +226,101 @@ const OrderForm = () => {
     }, [selectedAddress, isSameAsOrderer]);
 
     useEffect(() => {
+        const hasNote = deliveryMessage.trim() || buyerRequest.trim();
+        const hasCustomRecipient =
+            !isSameAsOrderer &&
+            (recipient.trim() || recipientPhone2.trim() || recipientPhone3.trim());
+        const hasAddress = postcode.trim() || address.trim() || detailAddress.trim();
+        const hasPayment = Boolean(paymentMethod) || Number(usedCredit) > 0 || useFullCredit;
+        const hasGuestOrderer = !member && (
+            ordererName.trim() ||
+            phone1 !== '010' ||
+            phone2.trim() ||
+            phone3.trim() ||
+            emailLocal.trim() ||
+            customDomain.trim() ||
+            guestPassword ||
+            guestPasswordConfirm
+        );
+
+        if (!hasNote && !hasCustomRecipient && !hasAddress && !hasPayment && !hasGuestOrderer) {
+            sessionStorage.removeItem(ORDER_FORM_DRAFT_KEY);
+            return;
+        }
+
+        sessionStorage.setItem(ORDER_FORM_DRAFT_KEY, JSON.stringify({
+            recipient,
+            recipientPhone1,
+            recipientPhone2,
+            recipientPhone3,
+            deliveryMessage,
+            buyerRequest,
+            isSameAsOrderer,
+            postcode,
+            address,
+            detailAddress,
+            selectedCno: selectedAddress?.cno ?? null,
+            paymentMethod,
+            usedCredit,
+            useFullCredit,
+            ordererName,
+            phone1,
+            phone2,
+            phone3,
+            emailLocal,
+            emailDomain,
+            customDomain,
+            guestPassword,
+            guestPasswordConfirm,
+        }));
+    }, [
+        recipient,
+        recipientPhone1,
+        recipientPhone2,
+        recipientPhone3,
+        deliveryMessage,
+        buyerRequest,
+        isSameAsOrderer,
+        postcode,
+        address,
+        detailAddress,
+        selectedAddress,
+        paymentMethod,
+        usedCredit,
+        useFullCredit,
+        ordererName,
+        phone1,
+        phone2,
+        phone3,
+        emailLocal,
+        emailDomain,
+        customDomain,
+        guestPassword,
+        guestPasswordConfirm,
+        member,
+    ]);
+
+     useEffect(() => {
+        let keepForReload = false;
+        const onBeforeUnload = () => {
+            keepForReload = true;
+        };
+        window.addEventListener('beforeunload', onBeforeUnload);
+        return () => {
+            window.removeEventListener('beforeunload', onBeforeUnload);
+            if (!keepForReload) {
+                sessionStorage.removeItem(ORDER_FORM_DRAFT_KEY);
+            }
+        };
+     }, []);
+
+    useEffect(() => {
         if (!isSameAsOrderer) return;
         setRecipient(ordererName);
         setRecipientPhone1(phone1);
         setRecipientPhone2(phone2);
         setRecipientPhone3(phone3);
     }, [isSameAsOrderer, ordererName, phone1, phone2, phone3]);
-
-    // 크레딧 계산
-    const [usedCredit, setUsedCredit] = useState(0);
-    const [useFullCredit, setUseFullCredit] = useState(false);
-    const FULL_CREDIT_PAYMENT_METHOD = '적립금';
 
     // OrderForm에서 수정 가능한 주문 아이템 상태로 복사
     const [items, setItems] = useState(() => 
@@ -207,8 +349,11 @@ const OrderForm = () => {
     const CARD_MIN_PAYMENT = 100;
     const payableBeforeCredit = totalPrice + deliveryFee;
     const availableCredit = !isGuest ? Number(credit || 0) : 0;
+    // 회원 정보가 아직 없거나 보유 적립금 응답 전에는 한도를 0으로 잡지 않는다.
+    const creditReady = Boolean(location.state?.isGuest) || (Boolean(member?.id) && credit !== '');
 
     const maxUsableCredit = (() => {
+        if (!creditReady) return null;
         const cap = Math.min(availableCredit, payableBeforeCredit);
         // 적립금만으로 전액 결제 가능한 경우
         if (cap >= payableBeforeCredit) return cap;
@@ -220,14 +365,20 @@ const OrderForm = () => {
     })();
 
     const finalPrice = Math.max(payableBeforeCredit - usedCredit, 0);
-    const isCreditOnlyPayment = payableBeforeCredit > 0 && usedCredit >= payableBeforeCredit;
+    const cappedCredit = maxUsableCredit == null ? null : Math.min(usedCredit, maxUsableCredit);
+    const isCreditOnlyPayment = 
+        cappedCredit != null &&
+        payableBeforeCredit > 0 && 
+        cappedCredit >= payableBeforeCredit;
 
     // "모두 사용" 체크 시 사용 가능한 최대치로 자동 입력 (결제수단 변경 시에도 재계산)
     useEffect(() => {
+        if (maxUsableCredit == null) return;
         if (useFullCredit) setUsedCredit(maxUsableCredit);
     }, [useFullCredit, maxUsableCredit]);
 
     useEffect(() => {
+        if (!maxUsableCredit) return;
         setUsedCredit((prev) => {
             let v = Math.max(0, Math.min(prev, maxUsableCredit));
             if (paymentMethod === '카드결제') {
@@ -246,6 +397,7 @@ const OrderForm = () => {
 
     // 카드결제 시 남는 결제금액이 1~99원이 되지 않도록 적립금 보정
     const normalizeCredit = (value) => {
+        if (maxUsableCredit == null) return Math.max(0, value);
         let v = Math.max(0, Math.min(value, maxUsableCredit));
         if (paymentMethod === '카드결제') {
             const remain = payableBeforeCredit - v;
@@ -371,7 +523,7 @@ const OrderForm = () => {
     // Daum 우편번호 스크립트 로딩
     useEffect(() => {
         const script = document.createElement('script');
-        script.src = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+        script.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
         script.async = true;
         script.onload = () => setScriptLoaded(true);
         document.body.appendChild(script);
