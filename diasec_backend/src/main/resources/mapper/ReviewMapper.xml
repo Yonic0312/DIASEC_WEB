@@ -69,6 +69,11 @@
         VALUES (#{rid}, #{url})
     </insert>
 
+    <delete id="deleteReviewImage">
+        DELETE FROM review_images
+        WHERE rid = #{rid} AND image_url = #{url}
+    </delete>
+
     <!-- 리뷰 불러오기 -->
     <resultMap id="ReviewWithImagesResultMap" type="com.diasec.diasec_backend.vo.ReviewVo">
         <id property="rid" column="rid" />

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 
+const MAX_REVIEW_IMAGES = 5;
+
 const Admin_ReviewManager = () => {
     const API = process.env.REACT_APP_API_BASE;
     const [reviews, setReviews] = useState([]);
@@ -15,7 +17,7 @@ const Admin_ReviewManager = () => {
 
     useEffect(() => {
         axios.get(`${API}/review/admin/all`, { withCredentials: true })
-            .then(res => setReviews(res.data))
+            .then(res => setReviews((res.data || []).map(normalizeReview)))
             .catch(err => console.error('리뷰 불러오기 실패', err));
     }, [API]);
 
@@ -48,6 +50,62 @@ const Admin_ReviewManager = () => {
                 console.error('삭제 실패', err);
                 toast.error('삭제에 실패했습니다.');
             }
+        }
+    };
+
+    const normalizeReview = (review) => ({
+        ...review,
+        images: (review.images || []).filter(Boolean),
+    });
+
+    const handleDeleteImage = async (rid, url) => {
+        if (!window.confirm('이 이미지를 삭제하시겠습니까?')) return;
+        try {
+            await axios.post(
+                `${API}/review/admin/image/delete`,
+                { rid, imageUrl: url },
+                { withCredentials: true }
+            );
+            setReviews((prev) =>
+                prev.map((r) =>
+                    r.rid === rid
+                        ? { ...r, images: (r.images || []).filter((image) => image !== url) }
+                        : r
+                )
+            );
+            toast.success('이미지를 삭제했습니다.');
+        } catch (err) {
+            console.error('이미지 삭제 실패', err);
+            toast.error(err.response?.data?.message || '이미지 삭제에 실패했습니다.');
+        }
+    };
+
+    const handleAddImages = async (rid, fileList, currentCount) => {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+        if (currentCount + files.length > MAX_REVIEW_IMAGES) {
+            toast.error(`이미지는 최대 ${MAX_REVIEW_IMAGES}장까지 등록할 수 있습니다.`);
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('rid', rid);
+        files.forEach((file) => formData.append('images', file));
+
+        try {
+            const res = await axios.post(`${API}/review/admin/image`, formData, {
+                withCredentials: true,
+            });
+            const added = res.data?.images || [];
+            setReviews((prev) =>
+                prev.map((r) =>
+                    r.rid === rid ? { ...r, images: [...(r.images || []), ...added] } : r
+                )
+            );
+            toast.success('이미지를 추가했습니다.');
+        } catch (err) {
+            console.error('이미지 추가 실패', err);
+            toast.error(err.response?.data?.message || '이미지 추가에 실패했습니다.');
         }
     };
 
@@ -130,7 +188,7 @@ const Admin_ReviewManager = () => {
                         >
                             <div className="mb-3">
                                 <div className="flex items-center gap-2 text-sm text-gray-400 mb-1">
-                                    <span>No. {(currentPage -1) * itemsPerPage + 1 + index +1}</span>
+                                    <span>No. {(currentPage -1) * itemsPerPage + 1 + index}</span>
                                     {review.hidden && (
                                         <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-red-100 text-red-700">
                                             숨김
@@ -145,13 +203,40 @@ const Admin_ReviewManager = () => {
                                 </div>
                             </div>
 
-                            {review.images?.length > 0 && (
-                                <div className="flex gap-2 flex-wrap mt-2">
-                                    {review.images.map((url, i) => (
-                                        <img key={i} src={url} alt={`review-img-${i}`} className="w-16 h-16 object-cover rounded border" />
-                                    ))}
-                                </div>
-                            )}
+                            <div className="flex gap-2 flex-wrap mt-2">
+                                {(review.images || []).map((url, i) => (
+                                    <div key={`${url}-${i}`} className="relative w-16 h-16">
+                                        <img
+                                            src={url}
+                                            alt={`review-img-${i}`}
+                                            className="w-16 h-16 object-cover rounded border"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteImage(review.rid, url)}
+                                            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black text-white text-xs leading-none"
+                                            aria-label="이미지 삭제"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                ))}
+                                {(review.images?.length || 0) < MAX_REVIEW_IMAGES && (
+                                    <label className="w-16 h-16 border border-dashed border-gray-300 rounded flex items-center justify-center text-xs text-gray-500 cursor-pointer hover:bg-gray-50">
+                                        추가
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            multiple
+                                            className="hidden"
+                                            onChange={(e) => {
+                                                handleAddImages(review.rid, e.target.files, review.images?.length || 0);
+                                                e.target.value = '';
+                                            }}
+                                        />
+                                    </label>
+                                )}
+                            </div>
 
                             <div className="mt-4 flex justify-between items-center text-sm text-gray-500">
                                 <span>{review.createdAt?.slice(0, 10)}</span>

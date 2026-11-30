@@ -131,6 +131,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/product/insert", "/api/order/delete", "/api/inquiry/answer", "/api/event/insert").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/event/order").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/review/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/review/hide/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/review/delete/**").hasRole("ADMIN")
 

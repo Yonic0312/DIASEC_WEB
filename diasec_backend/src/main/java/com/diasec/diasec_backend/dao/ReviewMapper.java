@@ -23,6 +23,8 @@ public interface ReviewMapper {
     int countReviewsByOid(@Param("oid") Long oid);
     void insertReviewImage(@Param("rid") Long rid, @Param("url") String url);
 
+    int deleteReviewImage(@Param("rid") Long rid, @Param("url") String url);
+
     // 리뷰 불러오기
     List<ReviewVo> getReviewsByPid(@Param("pid") int pid);
 

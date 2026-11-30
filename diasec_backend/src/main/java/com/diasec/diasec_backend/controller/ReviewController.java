@@ -301,6 +301,41 @@ public class ReviewController {
         return ResponseEntity.ok(reviewService.getPublicReviewStats());
     }
 
+    /** 관리자: 후기 이미지 한 장 삭제 */
+    @PostMapping("/admin/image/delete")
+    public ResponseEntity<?> deleteReviewImage(@RequestBody Map<String, Object> body) {
+        try {
+            Long rid = Long.valueOf(String.valueOf(body.get("rid")));
+            String imageUrl = body.get("imageUrl") == null ? "" : String.valueOf(body.get("imageUrl"));
+            reviewService.deleteReviewImage(rid, imageUrl);
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("success", false, "message", "이미지 삭제에 실패했습니다."));
+        }
+    }
+
+    /** 관리자: 후기 이미지 추가 */
+    @PostMapping(value = "/admin/image", consumes = "multipart/form-data")
+    public ResponseEntity<?> addReviewImages(
+            @RequestParam("rid") Long rid,
+            @RequestPart("images") List<MultipartFile> images
+    ) {
+        try {
+            List<String> urls = reviewService.addReviewImages(rid, images);
+            return ResponseEntity.ok(Map.of("success", true, "images", urls));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("success", false, "message", "이미지 추가에 실패했습니다."));
+        }
+    }
+
     /** 관리자: 후기 숨김/표시 */
     @PostMapping("/hide/{rid}")
     public ResponseEntity<?> setHidden(
