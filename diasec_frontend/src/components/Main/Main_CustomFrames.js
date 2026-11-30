@@ -20,7 +20,7 @@ import {
 } from '../common/SitePriceDisplay';
 import DeskStandInfoModal from '../common/DeskStandInfoModal';
 import PriceQuoteModal from '../common/PriceQuoteModal';
-import { MIN_FRAME_PRICE } from '../../utils/customFramePrice';
+import { calculateCumulativePrice } from '../../utils/customFramePrice';
 
 // 드롭메뉴 사진
 import c1 from '../../assets/dropDownMenu/customFrame/c1.jpg';
@@ -594,36 +594,6 @@ const Main_CustomFrames = () => {
     const CM_TO_PX = 2.74;
     const previewWidth = width * CM_TO_PX;
     const previewHeight = height * CM_TO_PX;
-
-    const priceTiers = [ // 6원씩
-        { maxArea: 993.4, unitPrice: 38.3 },
-        { maxArea: 1327.9, unitPrice: 37.2 },
-        { maxArea: 2064.5, unitPrice: 33.6 },
-        { maxArea: 2477.4, unitPrice: 32.0 },
-        { maxArea: 3096.7, unitPrice: 30.2 },
-        { maxArea: 4967.2, unitPrice: 33.1 },
-        { maxArea: 6451.6, unitPrice: 25.9 },
-        { maxArea: 7741.9, unitPrice: 27.0 },
-        { maxArea: 8535.4, unitPrice: 22.1 },
-        { maxArea: 12133.0, unitPrice: 24.1 },
-        { maxArea: 18393.3, unitPrice: 28.4 },
-        { maxArea: 20503.4, unitPrice: 24.5 },
-        { maxArea: Infinity, unitPrice: 27.4 }, // 최종 fallback
-
-        // { maxArea: 993.4, unitPrice: 45.3 },
-        // { maxArea: 1327.9, unitPrice: 39.2 },
-        // { maxArea: 2064.5, unitPrice: 33.6 },
-        // { maxArea: 2477.4, unitPrice: 32.9 },
-        // { maxArea: 3096.7, unitPrice: 32.2 },
-        // { maxArea: 4967.2, unitPrice: 29.1 },
-        // { maxArea: 6451.6, unitPrice: 28.9 },
-        // { maxArea: 7741.9, unitPrice: 28.7 },
-        // { maxArea: 8535.4, unitPrice: 28.1 },
-        // { maxArea: 12133.0, unitPrice: 27.1 },
-        // { maxArea: 18393.3, unitPrice: 26.4 },
-        // { maxArea: 20503.4, unitPrice: 24.5 },
-        // { maxArea: Infinity, unitPrice: 25.4 },
-    ];
     
 
     // 기준 배경 px (디자인 사이즈)
@@ -664,25 +634,6 @@ const Main_CustomFrames = () => {
 
     // 화면에 보이는 cm(내림) 기준으로 면적·가격 통일
     const getPriceAreaCm = (w, h) => Math.round(Number(w) || 0) * Math.round(Number(h) || 0);
-
-    // 계산
-    const calculateCumulativePrice = (area) => {
-        let remainingArea = area;
-        let lastMax = 0;
-        let totalPrice = 0;
-
-        for (let i =0; i < priceTiers.length; i++) {
-            const tier = priceTiers[i];
-            const tierArea = Math.min(tier.maxArea - lastMax, remainingArea);
-
-            if (tierArea <= 0) break;
-
-            totalPrice += tierArea * tier.unitPrice;
-            remainingArea -= tierArea;
-            lastMax = tier.maxArea;
-        }
-        return Math.max(MIN_FRAME_PRICE, Math.floor(Math.round(totalPrice) / 1000) * 1000);
-    }
 
     // 사이즈 조정바 최대 width 계산
     const getActualMaxWidth = () => {
