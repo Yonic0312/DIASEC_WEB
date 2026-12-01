@@ -240,6 +240,17 @@ public class OrderService {
         orderMapper.updateGuestPassword(oid, encodedPw);
     }
 
+    public void sendGuestTempPasswordSms(String phone, Long oid, String rawPassword) {
+        String message =
+            "[DIASEC KOREA]\n\n"
+            + "임시 비밀번호가 발급되었습니다.\n"
+            + "주문번호: " + oid + "\n"
+            + "임시 비밀번호: " + rawPassword + "\n\n"
+            + "로그인 > 비회원 주문조회에서 입력해 주세요.\n\n"
+            + "감사합니다.";
+        solapiService.send(phone, message);
+    }
+
     public boolean updateRetouchInfo(Long itemId, int retouchEnabled, String retouchTypes, String retouchNote) {
         return orderMapper.updateRetouchInfo(itemId, retouchEnabled, retouchTypes, retouchNote) > 0;
     }

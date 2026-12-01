@@ -82,7 +82,10 @@ const Find_Pwd = () => {
                 });
             }
         } catch (error) {
-            toast.error('해당 정보로 등록된 계정이 없습니다.');
+            const message = error.response?.data;
+            toast.error(typeof message === 'string' && message
+                ? message
+                : '해당 정보로 등록된 계정이 없습니다.');
             console.error(error);
         } finally {
             setLoading(false);

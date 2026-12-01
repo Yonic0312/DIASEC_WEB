@@ -5,8 +5,8 @@
  <mapper namespace="com.diasec.diasec_backend.dao.MemberMapper">
 
     <insert id="registerMember" parameterType="com.diasec.diasec_backend.vo.MemberVo">
-        INSERT INTO member (id, password, name, phone, email, smsAgree, emailAgree, credit)
-            values (#{id}, #{password}, #{name}, #{phone}, #{email}, #{smsAgree}, #{emailAgree}, #{credit});
+        INSERT INTO member (id, password, name, phone, email, smsAgree, emailAgree)
+            values (#{id}, #{password}, #{name}, #{phone}, #{email}, #{smsAgree}, #{emailAgree});
     </insert>
 
     <select id="selectMemberById" resultType="com.diasec.diasec_backend.vo.MemberVo">

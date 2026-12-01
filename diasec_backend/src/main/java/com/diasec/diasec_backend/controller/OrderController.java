@@ -3,12 +3,14 @@ package com.diasec.diasec_backend.controller;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -68,6 +70,9 @@ public class OrderController {
     private final PasswordEncoder passwordEncoder;
     private final OrderMapper orderMapper;
     private final ObjectMapper objectMapper;
+    private final SecureRandom secureRandom = new SecureRandom();
+    private final ConcurrentHashMap<Long, Long> guestResetAt = new ConcurrentHashMap<>();
+    private static final long GUEST_RESET_COOLDOWN_MS = 60_000L;
 
     // OrderForm 주문 저장    
     @PostMapping(value = "/insert", consumes = "multipart/form-data")
@@ -332,32 +337,43 @@ public class OrderController {
         }
     }
 
-    // 비회원 주문 비밀번호 재설정
+    // 비회원 주문 비밀번호 재설정. 평문 비밀번호는 수령인 문자로만 보낸다.
     @PostMapping("/guest-reset-password")
     public ResponseEntity<?> resetGuestPassword(@RequestBody Map<String, String> req) {
         try {
             Long oid = Long.valueOf(req.get("oid"));
             String phone = req.get("phone");
 
-            // 주문 확인
             OrderVo order = orderService.selectOrderByOid(oid);
-            if (order == null || !phone.equals(order.getRecipientPhone())) {
+            if (order == null || !samePhone(phone, order.getRecipientPhone())) {
                 return ResponseEntity.ok(Map.of("success", false, "message", "주문번호 또는 휴대폰 번호가 일치하지 않습니다."));
             }
+            if (order.getId() != null && !order.getId().isBlank()) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "비회원 주문만 비밀번호를 재발급할 수 있습니다."));
+            }
 
-            // 임시 비밀번호 생성 (6자리 숫자)
-            String newPassword = String.valueOf((int)(Math.random() * 900000) + 100000);
+            long now = System.currentTimeMillis();
+            Long lastResetAt = guestResetAt.get(oid);
+            if (lastResetAt != null && now - lastResetAt < GUEST_RESET_COOLDOWN_MS) {
+                return ResponseEntity.ok(Map.of("success", false, "message", "잠시 후 다시 시도해 주세요."));
+            }
 
-            // 암호화 후 DB 업데이트
-            String encodedPw = passwordEncoder.encode(newPassword);
-            orderService.updateGuestPassword(oid, encodedPw);
+            String newPassword = String.format("%06d", secureRandom.nextInt(900000) + 100000);
+            orderService.sendGuestTempPasswordSms(order.getRecipientPhone(), oid, newPassword);
+            orderService.updateGuestPassword(oid, passwordEncoder.encode(newPassword));
+            guestResetAt.put(oid, now);
 
-            // 프론트에 전달 (-> 프론트에서 고객 안내 or SMS 발송)
-            return ResponseEntity.ok(Map.of("success", true, "newPassword", newPassword));
+            return ResponseEntity.ok(Map.of("success", true, "message", "수령인 휴대폰으로 임시 비밀번호를 발송했습니다."));
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.internalServerError().body(Map.of("success", false, "message", e.getMessage()));
+            return ResponseEntity.internalServerError().body(Map.of("success", false, "message", "문자 발송에 실패했습니다."));
         }
+    }
+
+    private boolean samePhone(String left, String right) {
+        String a = left == null ? "" : left.replaceAll("[^0-9]", "");
+        String b = right == null ? "" : right.replaceAll("[^0-9]", "");
+        return !a.isBlank() && a.equals(b);
     }
 
     // 맞춤액자 보정정보 수정 (입금대기/결제완료/배송준비중만 허용)

@@ -227,7 +227,7 @@ const Order_Detail = () => {
     const [newGuestPw, setNewGuestPw] = useState('');
     const [confirmGuestPw, setConfirmGuestPw] = useState('');
 
-    const [generatedGuestPw, setGeneratedGuestPw] = useState('');
+    const [guestPwSent, setGuestPwSent] = useState(false);
 
     const handleGuestPwUpdate = async () => {
         if (newGuestPw !== confirmGuestPw) {
@@ -246,8 +246,8 @@ const Order_Detail = () => {
             });
             const data = await res.json();
             if  (data.success) {
-                setGeneratedGuestPw(data.newPassword);
-                toast.success(`임시 비밀번호가 발급되었습니다 :  ${data.newPassword}`);
+                setGuestPwSent(true);
+                toast.success(data.message || "수령인 휴대폰으로 임시 비밀번호를 발송했습니다.");
             } else {
                 toast.error("변경 실패: " + data.message);
             }
@@ -1062,7 +1062,10 @@ const Order_Detail = () => {
                         {!order.id && (
                             <button
                                 className="px-2 py-1 text-[11px] font-medium border bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition"
-                                onClick={() => setShowGuestPwModal(true)}
+                                onClick={() => {
+                                    setGuestPwSent(false);
+                                    setShowGuestPwModal(true);
+                                }}
                             >
                                 비회원 비밀번호 수정
                             </button>
@@ -1807,7 +1810,7 @@ const Order_Detail = () => {
             {/* 비회원 비밀번호 수정 */}
             {showGuestPwModal && (
                 <div
-                    className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 overscroll-none"
+                    className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[10000] overscroll-none"
                     onTouchMove={(e) => {
                         if (e.target === e.currentTarget) e.preventDefault();
                     }}
@@ -1815,13 +1818,10 @@ const Order_Detail = () => {
                     <div className="bg-white p-6 rounded-lg w-[420px] shadow-lg relative">
                         <h3 className="text-lg font-bold mb-4">비회원 비밀번호 수정</h3>
 
-                        {generatedGuestPw ? (
-                            <div className="p-3 mb-4 border rounded bg-gray-100 text-center">
-                                <p className="text-sm text-gray-600 mb-1">새 임시 비밀번호</p>
-                                <p className="text-xl font-bold texxt-red-600">{generatedGuestPw}</p>
-                            </div>
+                        {guestPwSent ? (
+                            <p className="text-sm text-gray-600 mb-4">수령인 휴대폰으로 임시 비밀번호를 발송했습니다.</p>
                         ) : (
-                            <p className="text-sm text-gray-500 mb-4">아직 발급된 비밀번호가 없습니다.</p>
+                            <p className="text-sm text-gray-500 mb-4">발급하면 수령인 휴대폰으로 임시 비밀번호가 전송됩니다.</p>
                         )}
 
                         <button

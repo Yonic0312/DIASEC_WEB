@@ -5,6 +5,7 @@ import java.util.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailException;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -167,16 +168,21 @@ public class MemberController {
 
     @PostMapping("/findPwd")
     public ResponseEntity<?> findPwd(@RequestBody MemberVo member) {
-        MemberVo result = memberService.resetPasswordWithTempPassword(member);
+        try {
+            MemberVo result = memberService.resetPasswordWithTempPassword(member);
 
-       if (result == null || result.getId() == null || result.getId().isEmpty()) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("일치하는 회원 정보가 없습니다.");
-       }
-
-       Map<String, String> body = new HashMap<>();
-       body.put("id", result.getId());
-       body.put("email", result.getEmail());
-       return ResponseEntity.ok(body);
+            if (result == null || result.getId() == null || result.getId().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("일치하는 회원 정보가 없습니다.");
+               }
+        
+               Map<String, String> body = new HashMap<>();
+               body.put("id", result.getId());
+               body.put("email", result.getEmail());
+               return ResponseEntity.ok(body);
+        } catch (MailException e) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body("임시 비밀번호 메일 발송에 실패했습니다. 비밀번호는 변경되지 않습니다.");
+        }
     }
 
     @PostMapping("/update")
