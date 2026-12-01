@@ -35,11 +35,6 @@ const Header_Menu = () => {
         { key : 'fengShui',          label: '풍수그림',           link:'/main_Items?type=fengShui'},
         { key:'discount',              label:'대량주문할인',                  link: '/bulkOrderDiscount' },
         { key : 'event',             label: '이벤트',             link: '/mainEvent'},
-        
-        // { key : 'registerAuthor',    label: '작가등록',           link: '/authorRegisterIntro' },
-        // { key : 'Contemporary', label:'현대작가', link:'' },
-        // { key : 'authorCollection',  label: '작가갤러리',          link:'/main_Items?type=authorCollection'},
-        
     ]), []);
 
     // 드롭메뉴 사용하는지?
@@ -82,7 +77,6 @@ const Header_Menu = () => {
             { label: '매장 인테리어', img:custom6, link:'/customFrames?preset=store'},
             { label: '엔터테인먼트', img:custom10, link:'/customFrames?preset=entertainment'}],
         companyOrder: [], 
-        registerAuthor: [], 
         event: []
     });
 

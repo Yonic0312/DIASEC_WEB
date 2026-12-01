@@ -62,9 +62,6 @@ import CustomFrames from './components/Main/Main_CustomFrames'
 import Main_CompanyProfile from './components/Main/Main_CompanyProfile'
 import MyRetouchList from './components/Member/Order/MyRetouchList'
 import MemberHome from './components/Member/MemberHome'
-import AuthorRegisterIntro from './components/Author/AuthorRegisterIntro'
-import AuthorRegisterForm from './components/Author/AuthorRegisterForm'
-import AuthorPage from './components/Author/AuthorPage'
 import FloatingButtons from './components/Button/FloatingButtons'
 import GuestOrderSearch from './components/Member/Order/GuestOrderSearch'
 import LinkSocial from "./components/Member/Modify/LinkSocial"
@@ -90,7 +87,6 @@ import Admin_EventManager from './components/Admin/Admin_EventManager'
 import Admin_SiteDiscount from './components/Admin/Admin_SiteDiscount'
 import Admin_SoldFrames from './components/Admin/Admin_SoldFrames'
 import Admin_MainBlog from './components/Admin/Admin_MainBlog'
-import Admin_AuthorManager from './components/Admin/AuthorManager'
 import Admin_RetouchList from './components/Admin/AdminRetouchList'
 import Admin_Home from './components/Admin/Admin_Home'
 import Admin_PageView from './components/Admin/Admin_PageView'
@@ -572,9 +568,6 @@ function App() {
                         <Route path="/main_CompanyProfile" element={<Main_CompanyProfile />} />
                         <Route path="/mypage/retouch" element={<MyRetouchList />} />
                         <Route path="/mypage" element={<MemberHome />} />
-                        <Route path="/authorRegisterIntro" element={<AuthorRegisterIntro />} />
-                        <Route path="/authorRegisterForm" element={<AuthorRegisterForm />} />
-                        <Route path="/authorPage/:id" element={<AuthorPage />} />
                         <Route path="/guestOrderSearch" element={<GuestOrderSearch />} />
                         <Route path="/link-social" element={<LinkSocial />} />
                         <Route path="/search" element={<SearchResults />} />
@@ -590,7 +583,6 @@ function App() {
                         <Route path="/admin/insert_Product" element={<AdminRoute><Insert_Product/></AdminRoute>} />
                         <Route path="/admin/order_Status" element={<AdminRoute><Order_Status/></AdminRoute>} />   
                         <Route path="/admin/order_Detail/:itemId" element={<AdminRoute><Admin_Order_Detail/></AdminRoute>} />
-                        <Route path="/admin_AuthorManager" element={<AdminRoute><Admin_AuthorManager /></AdminRoute>} />
                         <Route path="/admin_AdminRetouchList" element={<AdminRoute><Admin_RetouchList /></AdminRoute>} />
                         <Route path="/admin_BizPartnerList" element={<AdminRoute><Admin_BizPartnerList /></AdminRoute>} />
                         <Route path="/admin_biz-partner/view/:id" element={<AdminRoute><Admin_BizPartnerView /></AdminRoute>} />

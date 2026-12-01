@@ -71,7 +71,6 @@ const Header = () => {
             { label: '10년 품질보증', img: diasec3, link: '/pricePolicy'},
         ], 
         masterPiece: [], photoIllustration: [], fengShui: [], koreanPainting:[], Contemporary: [],
-        authorCollection: [], customFrame: [], companyOrder: [], registerAuthor: [], event: []
     });
     
     // 모바일 카테고리 목록

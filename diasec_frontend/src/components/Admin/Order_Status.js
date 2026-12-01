@@ -15,9 +15,6 @@ const Order_Status = () => {
     const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || '전체');
     const [categoryFilter, setCategoryFilter] = useState(() => searchParams.get('category') || '전체'); // 카테고리 필터
 
-    // 심사 대기중인 사람 수
-    const [pendingAuthorCount, setPendingAuthorCount] = useState(0);
-
     // 검색. keywordInput은 입력값, keyword는 조회에 쓰는 확정값
     const [keywordInput, setKeywordInput] = useState(() => searchParams.get('keyword') || '')
     const [keyword, setKeyword] = useState(() => searchParams.get('keyword') || '');

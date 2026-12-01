@@ -159,7 +159,6 @@ const Admin_Sidebar = () => {
             <button className={menuClass(location.pathname === '/admin_MemberManager')} onClick={() => navigate('/admin_MemberManager')}>회원 정보 관리</button>
             <button className={menuClass(location.pathname === '/admin_MemberSalesRanking')} onClick={() => navigate('/admin_MemberSalesRanking')}>회원 매출 순위</button>
             <button className={menuClass(location.pathname === '/admin_PageView')} onClick={() => navigate('/admin_PageView')}>페이지 접속 통계</button>
-            {/* <button className="text-sm opacity-65" onClick={() => navigate('/admin_AuthorManager')}>작가 상태 관리({pendingAuthorCount}명 / {pendingWorkCount}건)</button> */}
 
             <span className="text-lg font-bold mt-10">문의 관리</span>
             <button className={menuClass(location.pathname === '/admin_InquiryList')} onClick={() => navigate('/admin_InquiryList')}>고객 문의 답변하기({inquiryUnanswered}건)</button>
