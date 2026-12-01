@@ -2,10 +2,7 @@ import { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom'
 import axios from 'axios';
 import { MemberContext } from '../../context/MemberContext'
-import BankTransfer from './PaymentMethods/BankTransfer'
 import requestCardPayment from './PaymentMethods/CardPayment'
-import requestKakaoPay from './PaymentMethods/KakaoPay'
-import requestRealTimeTransfer from './PaymentMethods/RealTimeTransfer'
 import { toast } from 'react-toastify';
 import { usePartner } from '../../context/PartnerContext';
 import { useSitePromo } from '../../context/SitePromoContext';
@@ -572,40 +569,6 @@ const OrderForm = () => {
                 email: finalEmail,
                 // amount: finalPrice,
                 amount: 1,
-                onSuccess: async () => {
-                    await submitOrder();
-                },
-                onFail: () => {
-                    toast.error('결제가 실패했습니다. 다시 시도해주세요.');
-                }
-            });
-            return;
-        }
-
-        // 카카오페이 결제
-        if (paymentMethod === '카카오페이') {
-            requestKakaoPay({
-                ordererName,
-                phone: `${phone1}-${phone2}-${phone3}`,
-                email: finalEmail,
-                amount: finalPrice,
-                onSuccess: async () => {
-                    await submitOrder();
-                },
-                onFail: () => {
-                    toast.error('결제가 실패했습니다. 다시 시도해주세요.');
-                }
-            });
-            return;
-        }
-
-        // 실시간계좌이체(토스) 결제
-        if (paymentMethod === '실시간계좌이체') {
-            requestRealTimeTransfer({
-                ordererName,
-                phone: `${phone1}-${phone2}-${phone3}`,
-                email: finalEmail,
-                amount: finalPrice,
                 onSuccess: async () => {
                     await submitOrder();
                 },
@@ -1480,26 +1443,6 @@ const OrderForm = () => {
                     </button>
                     ))}
                 </div>
-
-                {/* 💡 이 아래 부분에 각각 컴포넌트를 조건부로 렌더링합니다 */}
-                {paymentMethod === "무통장입금" && (
-                    <BankTransfer 
-                        bankAccount={bankAccount} setBankAccount={setBankAccount}
-                        depositor={depositor} setDepositor={setDepositor}
-                        // receiptType={receiptType} setReceiptType={setReceiptType}
-                        // receiptMethod={receiptMethod} setReceiptMethod={setReceiptMethod}
-                        // receiptInfo= {receiptInfo} setReceiptInfo={setReceiptInfo} // 휴대폰번호 or 사업자 번호
-                    />
-                )}
-
-                {/* {paymentMethod === "카드결제" && (
-                    <div className="
-                        flex flex-col p-2 gap-2
-                        md:text-sm text-[clamp(11px,1.8252vw,14px)]">
-                        <span className="flex">- 소액 결제의 경우 PG사 정책에 따라 결제 금액 제한이 있을 수 있습니다.</span>
-                        <span className="flex">- 카드사 제휴혜택은 제공되지 않습니다</span>
-                    </div>
-                )} */}
 
                 {paymentMethod === "카카오페이" && (
                     <div className="

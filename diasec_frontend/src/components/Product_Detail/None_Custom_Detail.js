@@ -23,8 +23,6 @@ const None_Custom_Detail = () => {
     const location = useLocation();
     const {member, setMember} = useContext(MemberContext);
     const queryParams = new URLSearchParams(location.search);
-    const [frameType, setFrameType] = useState('wall'); // 액자 타입
-    const [selectedSize, setSelectedSize] = useState('');
     const category = queryParams.get("category");
     const pid = queryParams.get("pid");
     const [showGuestChoice, setShowGuestChoice] = useState(false); // 구매시 비회원 구매 상태
@@ -64,10 +62,6 @@ const None_Custom_Detail = () => {
         return () => observer.disconnect();
     }, [product]);
 
-    useEffect(() => {
-    }, [showBottomBuy]);
-    // 모바일 구매버튼 바텀에 스티키//
-
     const categoryMap = {
         masterPiece : "명화",
         koreanPainting : "동양화",
@@ -75,9 +69,6 @@ const None_Custom_Detail = () => {
         fengShui : "풍수",
         authorCollection: "작가 컬렉션",
     };
-
-    // 주문 항목 구현
-    const [selectedItems, setSelectedItems] = useState([]);
 
     // 상품 상단 이미지 가져오기
     const [topImages, setTopImages] = useState([]);
@@ -612,81 +603,6 @@ const None_Custom_Detail = () => {
         { label: "배송방법", value: "택배" },
         { label: "배송비", value: "무료배송" },
     ];
-
-    const sizePriceMap = {
-        wall: {
-            "11 X 14": 45000,
-            "12 X 17": 52000,
-            "16 X 16": 60000,
-            "16 X 20": 68000,
-            "16 X 24": 72000,
-            "20 X 20": 76000,
-            "20 X 24": 90000,
-            "24 X 24": 110000,
-            "20 X 30": 130000,
-            "24 X 32": 160000,
-            "24 X 40": 185000,
-            "30 X 40": 210000,
-            "28 X 47": 240000,
-            "40 X 40": 280000,
-            "40 X 47": 320000,
-            "40 X 71": 450000,
-            "40 X 79": 520000
-        },
-        table: {
-            "5 X 7": 25000,
-            "7 X 7": 30000,
-            "6 X 8": 30000,
-            "7 X 8": 32000,
-            "7 X 10": 34000,
-            "8 X 10": 35000,
-        },
-        clock: {
-            "14 X 14" : 50000
-        }
-    };
-
-    // 액자 타입 선택 시 실행
-    const handleFrameTypeClick = (type) => {
-        setFrameType(type);
-        setSelectedSize("");
-    };
-
-    const handleSizeSelect = (e) => {
-        const size = e.target.value;
-
-        if(!frameType) {
-            toast.error('액자 타입을 선택해 주세요.');
-            return;
-        }
-
-        setSelectedSize(size);
-        const price = sizePriceMap[frameType][size];
-
-        if (selectedItems.find(item => item.size === size && item.frameType === frameType)) {
-            toast.error("이미 선택된 사이즈입니다.");
-            return;
-        }
-
-        setSelectedItems(prev => [{ size, frameType, quantity: 1, price }, ...prev]);
-    };
-
-    const updateQuantity = (size, delta) => {
-        setSelectedItems(prev => 
-            prev.map(item =>
-                item.size === size
-                    ? { ...item, quantity: Math.max(1, item.quantity + delta) }
-                    : item
-            )
-        );
-    };
-
-    const removeItem = (size) => {
-        setSelectedItems(prev => prev.filter(item => item.size !== size));
-    };
-
-    // const totalPrice = selectedItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
-
 
     // 위시리스트
     const handleAddToWishlist = () => {

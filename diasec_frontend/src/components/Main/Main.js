@@ -26,21 +26,6 @@ const CATEGORY_SHORTCUTS = [
     { label: '풍수그림', image: catFengShui, link: '/main_Items?type=fengShui' },
 ];
 
-// 보정
-// import faceDot_1 from '../../assets/custom_Frames/faceDot_1.jpg';
-// import faceDot_2 from '../../assets/custom_Frames/faceDot_2.jpg';
-// import faceENM_1 from '../../assets/custom_Frames/faceENM_1.jpg';
-// import faceENM_2 from '../../assets/custom_Frames/faceENM_2.jpg';
-// import portrait_1 from '../../assets/custom_Frames/portrait_1.jpg';
-// import portrait_2 from '../../assets/custom_Frames/portrait_2.jpg';
-// import backlight_1 from '../../assets/custom_Frames/backlight_1.jpg';
-// import backlight_2 from '../../assets/custom_Frames/backlight_2.jpg';
-// import bg_1 from '../../assets/custom_Frames/bg_1.jpg';
-// import bg_2 from '../../assets/custom_Frames/bg_2.jpg';
-// import blur_1 from '../../assets/custom_Frames/blur_1.jpg';
-// import blur_2 from '../../assets/custom_Frames/blur_2.jpg';
-
-
 // 공통 axios get helper
 const getData = async (API, url,config = {}) => {
     const res = await axios.get(`${API}${url}`, config);

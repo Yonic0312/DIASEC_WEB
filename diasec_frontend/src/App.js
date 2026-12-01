@@ -9,6 +9,7 @@ import { MemberProvider } from './context/MemberContext';
 import { PartnerProvider } from './context/PartnerContext';
 import { SitePromoProvider } from './context/SitePromoContext';
 import AdminRoute from './components/common/AdminRoute';
+import NotFound from './components/common/NotFound';
 
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css'
@@ -577,11 +578,11 @@ function App() {
                         <Route path="/bizPartnerApply" element={<Biz_PartnerApply />} />
                         <Route path="/mypage/partner" element={<Member_PartnerStatus />} />
                         
-
+                        
                         {/* 어드민 */}
                         <Route path="/admin_home" element={<AdminRoute><Admin_Home /></AdminRoute>} />
                         <Route path="/admin/insert_Product" element={<AdminRoute><Insert_Product/></AdminRoute>} />
-                        <Route path="/admin/order_Status" element={<AdminRoute><Order_Status/></AdminRoute>} />   
+                        <Route path="/admin/order_Status" element={<AdminRoute><Order_Status/></AdminRoute>} />
                         <Route path="/admin/order_Detail/:itemId" element={<AdminRoute><Admin_Order_Detail/></AdminRoute>} />
                         <Route path="/admin_AdminRetouchList" element={<AdminRoute><Admin_RetouchList /></AdminRoute>} />
                         <Route path="/admin_BizPartnerList" element={<AdminRoute><Admin_BizPartnerList /></AdminRoute>} />
@@ -599,7 +600,8 @@ function App() {
                         <Route path="/admin_SoldFrames" element={<AdminRoute><Admin_SoldFrames /></AdminRoute>} />
                         <Route path="/admin_MainBlog" element={<AdminRoute><Admin_MainBlog /></AdminRoute>} />
                         <Route path="/admin_PageView" element={<AdminRoute><Admin_PageView /></AdminRoute>} />
-                        
+
+                        <Route path="*" element={<NotFound />} />
                     </Route>
                 </Routes>
                 <ToastContainer
