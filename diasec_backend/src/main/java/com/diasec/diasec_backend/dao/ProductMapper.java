@@ -82,7 +82,7 @@ public interface ProductMapper {
     void updateDetailImageOrder(int pid, String url, int order);
 
     // 상품 판매량 업데이트
-    void updateProductSales(Long pid);
+    void updateProductSales(@Param("pid") Long pid, @Param("quantity") int quantity);
     
     // 컬렉션 목록 조회
     List<Map<String, Object>> selectCollections();

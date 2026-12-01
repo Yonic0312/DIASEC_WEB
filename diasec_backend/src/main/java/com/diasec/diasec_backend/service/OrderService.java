@@ -67,7 +67,7 @@ public class OrderService {
         // 2-1. 판매량 증가 (주문아이템 1줄당 +1)
         if (items != null && !items.isEmpty()) {
             for (OrderItemsVo item : items) {
-                productService.updateProductSales(item.getPid());
+                productService.updateProductSales(item.getPid(), item.getQuantity());
             }
         }
 

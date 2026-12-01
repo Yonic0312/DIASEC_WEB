@@ -199,7 +199,7 @@
     <!-- 상품 판매량 업데이트 -->
     <update id="updateProductSales">
       UPDATE product
-      SET sales = sales + 1
+      SET sales = sales + #{quantity}
       WHERE pid = #{pid}
     </update>
 
