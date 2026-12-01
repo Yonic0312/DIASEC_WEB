@@ -68,12 +68,17 @@ const Find_Pwd = () => {
             });
 
             // 응답 데이터는 문자열로 ID가 옴
-
             if (response) {
+                const member = response.data ?? {};
+                
                 navigate('/find_Pwd_success', {
                     state: {
-                        found: response.data,
-                    }
+                        found: {
+                            id: member.id,
+                            name: member.name,
+                            email: member.email,
+                        },
+                    },
                 });
             }
         } catch (error) {

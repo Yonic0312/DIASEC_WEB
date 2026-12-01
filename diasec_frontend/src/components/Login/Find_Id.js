@@ -70,10 +70,16 @@ const Find_Id = () => {
                 return;
             }
 
+            const member = response.data ?? {};
+
             navigate('/find_Id_success', {
                 state: {
-                    found: response.data,
-                }
+                    found: {
+                        id: member.id,
+                        name: member.name,
+                        email:member.email,
+                    },
+                },
             });
 
         } catch (error) {

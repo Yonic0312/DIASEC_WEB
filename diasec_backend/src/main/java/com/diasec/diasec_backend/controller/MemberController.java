@@ -158,18 +158,25 @@ public class MemberController {
         if (result == null) {
             return ResponseEntity.status(404).body("회원 정보를 찾을 수 없습니다.");
         } 
-        return ResponseEntity.ok().body(result);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("id", result.getId());
+        body.put("name", result.getName());
+        return ResponseEntity.ok(body);
     }
 
     @PostMapping("/findPwd")
     public ResponseEntity<?> findPwd(@RequestBody MemberVo member) {
         MemberVo result = memberService.resetPasswordWithTempPassword(member);
 
-       if (!result.getId().isEmpty()) {
-        return ResponseEntity.ok().body(result);
-       } else {
+       if (result == null || result.getId() == null || result.getId().isEmpty()) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("일치하는 회원 정보가 없습니다.");
        }
+
+       Map<String, String> body = new HashMap<>();
+       body.put("id", result.getId());
+       body.put("email", result.getEmail());
+       return ResponseEntity.ok(body);
     }
 
     @PostMapping("/update")
