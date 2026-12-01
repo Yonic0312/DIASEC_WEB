@@ -9,7 +9,7 @@ const Admin_Sidebar = () => {
     const location = useLocation();
     const currentStatus = new URLSearchParams(location.search).get('status');
 
-    const menuClass = (active) =>
+    const menuClass = (active) => 
         active
             ? 'text-sm font-semibold text-black opacity-100'
             : 'text-sm opacity-65';
@@ -23,8 +23,8 @@ const Admin_Sidebar = () => {
         location.pathname.startsWith('/admin_biz-partner/');
 
     const [partnerCount, setPartnerCount] = useState(0);
+
     const [inquiryUnanswered, setInquiryUnanswered] = useState(0);
-    const [bizConsultCount, setBizConsultCount] = useState(0);
     const [retouchPendingCount, setRetouchPendingCount] = useState(0);
     const [orderCounts, setOrderCounts] = useState({});
 
@@ -87,10 +87,6 @@ const Admin_Sidebar = () => {
             axios.get(`${API}/inquiry/unanswered`)
                 .then((res) => setInquiryUnanswered(res.data))
                 .catch((err) => console.error('inquiry/unanswered 불러오기 실패', err));
-
-            axios.get(`${API}/admin/biz-consult/count`, { withCredentials: true })
-                .then((res) => setBizConsultCount(Number(res.data) || 0))
-                .catch((err) => console.error('기업컨설팅 건수 불러오기 실패', err));
 
             axios.get(`${API}/admin/retouch/count`, { withCredentials: true })
                 .then((res) => setRetouchPendingCount(Number(res.data) || 0))
@@ -167,7 +163,6 @@ const Admin_Sidebar = () => {
 
             <span className="text-lg font-bold mt-10">문의 관리</span>
             <button className={menuClass(location.pathname === '/admin_InquiryList')} onClick={() => navigate('/admin_InquiryList')}>고객 문의 답변하기({inquiryUnanswered}건)</button>
-            {/* <button className="text-sm opacity-65" onClick={() => navigate('/admin_BizConsultList')}>기업컨설팅 관리({bizConsultCount}건)</button> */}
             <button className={menuClass(isPartnerMenu)} onClick={() => navigate('/admin_BizPartnerList')}>업무제휴 관리({partnerCount}건)</button>
 
             <span className="text-lg font-bold mt-10">콘텐츠 관리</span>

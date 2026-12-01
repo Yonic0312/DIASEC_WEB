@@ -71,8 +71,6 @@ import LinkSocial from "./components/Member/Modify/LinkSocial"
 import SearchResults from './components/Main/Main_SearchResults';
 import Terms from './components/Policy/Terms';
 import Privacy from './components/Policy/Privacy';
-import Biz_ConsultWrite from './components/Biz/Biz_ConsultWrite';
-import Biz_ConsultList from './components/Biz/Biz_ConsultList';
 import Biz_PartnerMain from './components/Biz/Biz_PartnerMain';
 import Biz_PartnerApply from './components/Biz/Biz_PartnerApply';
 import Member_PartnerStatus from './components/Member/Member_PartnerStatus';
@@ -92,8 +90,6 @@ import Admin_EventManager from './components/Admin/Admin_EventManager'
 import Admin_SiteDiscount from './components/Admin/Admin_SiteDiscount'
 import Admin_SoldFrames from './components/Admin/Admin_SoldFrames'
 import Admin_MainBlog from './components/Admin/Admin_MainBlog'
-import Admin_BizConsultList from './components/Admin/Admin_BizConsultList'
-import Admin_BizConsultView from './components/Admin/Admin_BizConsultView'
 import Admin_AuthorManager from './components/Admin/AuthorManager'
 import Admin_RetouchList from './components/Admin/AdminRetouchList'
 import Admin_Home from './components/Admin/Admin_Home'
@@ -584,8 +580,6 @@ function App() {
                         <Route path="/search" element={<SearchResults />} />
                         <Route path="/policy/terms" element={<Terms />} />
                         <Route path="/policy/privacy" element={<Privacy />} />
-                        <Route path="/bizConsult" element={<Biz_ConsultWrite />} />
-                        <Route path="/bizConsultList" element={<Biz_ConsultList />} />
                         <Route path="/bizPartner" element={<Biz_PartnerMain />} />
                         <Route path="/bizPartnerApply" element={<Biz_PartnerApply />} />
                         <Route path="/mypage/partner" element={<Member_PartnerStatus />} />
@@ -596,8 +590,6 @@ function App() {
                         <Route path="/admin/insert_Product" element={<AdminRoute><Insert_Product/></AdminRoute>} />
                         <Route path="/admin/order_Status" element={<AdminRoute><Order_Status/></AdminRoute>} />   
                         <Route path="/admin/order_Detail/:itemId" element={<AdminRoute><Admin_Order_Detail/></AdminRoute>} />
-                        <Route path="/admin_BizConsultList" element={<AdminRoute><Admin_BizConsultList /></AdminRoute>} />
-                        <Route path="/admin_biz-consult/view/:id" element={<AdminRoute><Admin_BizConsultView /></AdminRoute>} />
                         <Route path="/admin_AuthorManager" element={<AdminRoute><Admin_AuthorManager /></AdminRoute>} />
                         <Route path="/admin_AdminRetouchList" element={<AdminRoute><Admin_RetouchList /></AdminRoute>} />
                         <Route path="/admin_BizPartnerList" element={<AdminRoute><Admin_BizPartnerList /></AdminRoute>} />

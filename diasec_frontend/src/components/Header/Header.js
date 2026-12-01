@@ -47,7 +47,6 @@ const Header = () => {
         { label: '공지사항', link: '/noticeList' },
         { label: '후기게시판', link: '/reviewBoard' },
         { label: '대량주문할인', link: '/bulkOrderDiscount' },
-        // { label: '기업컨설팅', link: '/bizConsult' }, // 기업 컨설팅
         { label: '업무제휴', link: '/bizPartner' },
     ]), []);
 
@@ -349,14 +348,6 @@ const Header = () => {
                                         대량주문할인
                                     </button>
 
-                                    {/* <button
-                                        type="button"
-                                        onClick={() => { navigate("/bizConsult"); setSupportOpen(false);}}
-                                        className="w-full text-left px-4 py-2 text-[13px] text-gray-700 bg-white hover:bg-[#ecd2af]/35 transition"
-                                    >
-                                        기업컨설팅
-                                    </button> */}
-                                        
                                     <button
                                         type="button"
                                         onClick={() => { navigate("/bizPartner"); setSupportOpen(false);}}

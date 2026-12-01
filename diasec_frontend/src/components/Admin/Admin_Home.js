@@ -37,6 +37,81 @@ function StatCard({ title, subtitle, value, hint, onClick, accent }) {
     );
 }
 
+// 용량 원형 그래프
+function DiskRing({ usedPercent = 0, freeHuman ='-', totalHuman ='-', freePercent = 0 }) {
+    const size = 88;
+    const stroke = 8;
+    const r = (size - stroke) / 2;
+    const c = 2 * Math.PI * r;
+    const pct = Math.min(100, Math.max(0, Number(usedPercent) || 0));
+    const offset = c * (1 - pct / 100);
+    const warn = pct >= 90;
+    const caution = pct >= 75 && !warn;
+    const color = warn ? '#dc2626' : caution ? '#d97706' : '#059669';
+
+    return (
+        <div className="flex items-center gap-4">
+            <div className="relative shrink-0" style={{ width: size, height: size }}>
+                <svg width={size} height={size} className="-rotate-90">
+                    <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e7eb" strokeWidth={stroke} />
+                    <circle
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={r}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth={stroke}
+                        strokeLinecap="round"
+                        strokeDasharray={c}
+                        strokeDashoffset={offset}
+                    />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-sm font-bold tabular-nums text-gray-900">{pct.toFixed(0)}%</span>
+                    <span className="text-[10px] text-gray-500">사용</span>
+                </div>
+            </div>
+            <div className="min-w-0">
+                <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">서버 디스크</div>
+                <div className="mt-1 text-lg font-bold tabular-nums text-gray-900">
+                    여유 {Number(freePercent).toFixed(0)}%
+                </div>
+                <div className="mt-0.5 text-sm text-gray-600">
+                전체 {totalHuman} / {freeHuman} 남음
+                </div>
+                <div className="mt-2 text-[11px] text-gray-500 leading-relaxed">
+                    최적화 코드: {' '}
+                    <button
+                        type="button"
+                        title="클릭하면 복사됩니다"
+                        onClick={async () => {
+                            const cmd = 'docker system prune -a';
+                            try {
+                                await navigator.clipboard.writeText(cmd);
+                                window.alert('복사되었습니다: ' + cmd);
+                            } catch {
+                                const ta = document.createElement('textarea');
+                                ta.value = cmd;
+                                document.body.appendChild(ta);
+                                ta.select();
+                                document.execCommand('copy');
+                                document.body.removeChild(ta);
+                                window.alert('복사되었습니다: ' + cmd);
+                            }
+                        }}
+                        className="
+                            rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[11px] text-gray-700
+                            hover:bg-gray-200 hover:text-gray-900 transition cursor-pointer
+                        "
+                    >
+                        docker system prune -a
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function formatMd(dateStr) {
     if (!dateStr) return '';
     const parts = String(dateStr).split('-');
@@ -89,9 +164,9 @@ function VisitDailyModal({ open, onClose, days, setDays, daily, loading }) {
                 className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-200"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100">
+                <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3 border-b border-gray-100">
                     <div>
-                        <h3 id="visit-daily-title" className="text-lg font-bold text-gray-900">
+                        <h3 id="visit-daily-title">
                             일별 방문자
                         </h3>
                         <p className="text-xs text-gray-500 mt-1">
@@ -115,7 +190,7 @@ function VisitDailyModal({ open, onClose, days, setDays, daily, loading }) {
                             type="button"
                             onClick={() => setDays(d)}
                             className={`px-3 py-1.5 rounded-md text-sm font-semibold border ${
-                                days === d
+                                days === d 
                                     ? 'bg-[#D0AC88] text-white border-[#D0AC88]'
                                     : 'bg-white text-gray-600 border-gray-300 hover:border-[#D0AC88]'
                             }`}
@@ -130,10 +205,10 @@ function VisitDailyModal({ open, onClose, days, setDays, daily, loading }) {
                         </span>
                         {peak && (
                             <span>
-                                최다{' '}
-                                <strong className="text-gray-900">
+                               최다{' '}
+                               <strong className="text-gray-900">
                                     {formatMd(peak.date)} {Number(peak.count).toLocaleString()}명
-                                </strong>
+                               </strong>
                             </span>
                         )}
                     </div>
@@ -141,7 +216,7 @@ function VisitDailyModal({ open, onClose, days, setDays, daily, loading }) {
 
                 <div className="px-5 py-4 overflow-y-auto flex-1">
                     {loading ? (
-                        <p className="text-sm text-gray-500 py-10 text-center">불러오는 중…</p>
+                        <p className="text-sm text-gray-500 py-10 text-center">불러오는 중...</p>
                     ) : daily.length === 0 ? (
                         <p className="text-sm text-gray-500 py-10 text-center">데이터가 없습니다.</p>
                     ) : (
@@ -165,7 +240,7 @@ function VisitDailyModal({ open, onClose, days, setDays, daily, loading }) {
                                                     <span className="absolute -top-5 text-[10px] text-gray-700 opacity-0 group-hover:opacity-100 tabular-nums whitespace-nowrap">
                                                         {count}
                                                     </span>
-                                                    <div
+                                                    <div 
                                                         className="w-full rounded-t-sm bg-[#D0AC88] hover:bg-[#c49a72] transition-all"
                                                         style={{ height: `${pct}%` }}
                                                     />
@@ -216,10 +291,10 @@ const Admin_Home = () => {
 
     const [visitStats, setVisitStats] = useState({ today: 0, total: 0, online: 0 });
     const [inquiryUnanswered, setInquiryUnanswered] = useState(0);
-    const [bizConsultCount, setBizConsultCount] = useState(0);
     const [bizPartnerCount, setBizPartnerCount] = useState(0);
     const [orderCounts, setOrderCounts] = useState({});
     const [orderTotal, setOrderTotal] = useState(0);
+    const [disk, setDisk] = useState(null);
     const [loading, setLoading] = useState(true);
 
     const [visitModalOpen, setVisitModalOpen] = useState(false);
@@ -234,19 +309,22 @@ const Admin_Home = () => {
         const run = async () => {
             setLoading(true);
             try {
-                const [vis, inq, ord, orderCountRes, bizConsult, bizPartner, diskRes] = await Promise.all([
+                const [vis, inq, ord, orderCountRes, bizPartner, diskRes] = await Promise.all([
                     axios.get(`${API}/admin/visit/stats`, { withCredentials: true }).then((r) => r.data),
                     axios.get(`${API}/inquiry/unanswered`).then((r) => r.data),
                     axios.get(`${API}/order/admin/count-by-status`, { withCredentials: true }).then((r) => r.data),
                     axios.get(`${API}/order/admin/order-count`, { withCredentials: true }).then((r) => r.data),
-                    axios.get(`${API}/admin/biz-consult/count`, { withCredentials: true }).then((r) => r.data),
                     axios.get(`${API}/admin/biz-partner/count`, { withCredentials: true }).then((r) => r.data),
+                    axios
+                        .get(`${API}/admin/disk`, {withCredentials: true })
+                        .then((r) => r.data)
+                        .catch(() => null),
                 ]);
                 if (cancelled) return;
                 setVisitStats(vis || { today: 0, total: 0, online: 0 });
                 setInquiryUnanswered(Number(inq) || 0);
-                setBizConsultCount(Number(bizConsult) || 0);
                 setBizPartnerCount(Number(bizPartner) || 0);
+                setDisk(diskRes || null);
                 const map = {};
                 (ord || []).forEach((row) => {
                     map[row.status] = Number(row.cnt || 0);
@@ -293,7 +371,7 @@ const Admin_Home = () => {
                 { withCredentials: true }
             );
             setHomeMemo(data?.memo ?? value);
-            toast.success(value.trim() ? '메모를 저장했습니다.' : '메모를 초기화했습니다.');
+            toast.success(value.trim() ? '메모를 저장했습니다.'  : '메모를 초기화했습니다.');
         } catch (e) {
             toast.error(e.response?.data?.message || '메모 저장에 실패했습니다.');
         } finally {
@@ -331,11 +409,11 @@ const Admin_Home = () => {
         const run = async () => {
             setVisitDailyLoading(true);
             try {
-                const { data } = await axios.get(`${API}/admin/visit/daily`, {
+                 const { data } = await axios.get(`${API}/admin/visit/daily`, {
                     params: { days: visitDays },
                     withCredentials: true,
-                });
-                if (!cancelled) setVisitDaily(Array.isArray(data) ? data : []);
+                 });
+                 if (!cancelled) setVisitDaily(Array.isArray(data) ? data : []);
             } catch (e) {
                 console.error('일별 방문자 로드 실패', e);
                 if (!cancelled) setVisitDaily([]);
@@ -381,8 +459,7 @@ const Admin_Home = () => {
             { label: '회원 매출 순위', path: '/admin_MemberSalesRanking' },
             { label: '페이지 접속 통계', path: '/admin_PageView' },
             { label: '고객 문의', path: '/admin_InquiryList' },
-            { label: '기업컨설팅', path: '/admin_BizConsultList' },
-            // { label: '업무제휴', path: '/admin_BizPartnerList' },
+            { label: '업무제휴', path: '/admin_BizPartnerList' },
             { label: '보정 요청', path: '/admin_AdminRetouchList' },
             { label: '공지사항', path: '/admin_NoticeManager' },
             { label: 'FAQ', path: '/admin_FAQManager' },
@@ -430,7 +507,7 @@ const Admin_Home = () => {
                     subtitle="자체 방문 집계"
                     hint="클릭하면 일별 그래프를 볼 수 있습니다."
                     onClick={() => setVisitModalOpen(true)}
-                />
+                /> 
                 <StatCard
                     title="진행 중 주문 건수"
                     value={`${actionableOrderTotal.toLocaleString()}건`}
@@ -447,14 +524,6 @@ const Admin_Home = () => {
                     accent={inquiryUnanswered > 0 ? 'text-amber-700' : undefined}
                     onClick={() => navigate('/admin_InquiryList')}
                 />
-                {/* <StatCard
-                    title="기업컨설팅 신청"
-                    value={`${bizConsultCount.toLocaleString()}건`}
-                    subtitle="미완료 신청 건수"
-                    hint={bizConsultCount > 0 ? '처리가 필요합니다.' : '모두 처리됨'}
-                    accent={bizConsultCount > 0 ? 'text-amber-700' : undefined}
-                    onClick={() => navigate('/admin_BizConsultList')}
-                /> */}
                 <StatCard 
                     title="업무제휴 신청"
                     value={`${bizPartnerCount.toLocaleString()}건`}
@@ -463,10 +532,10 @@ const Admin_Home = () => {
                     accent={bizPartnerCount > 0 ? 'text-amber-700' : undefined}
                     onClick={() => navigate('/admin_BizPartnerList')}
                 />
-                <StatCard 
+                <StatCard
                     title="구매 전환율"
                     value={`${purchaseConversion.toFixed(2)}%`}
-                    subtitle={`주문 ${orderTotal.toLocaleString()}건  누적 방문 ${Number(visitStats.total || 0).toLocaleString()}명`}
+                    subtitle={`주문 ${orderTotal.toLocaleString()}건 / 누적 방문 ${Number(visitStats.total || 0).toLocaleString()}명`}
                     hint="주문 1건을 1회로 계산"
                 />
             </div>
@@ -502,7 +571,7 @@ const Admin_Home = () => {
                     })}
                 </div>
                 {ORDER_PREVIEW_STATUSES.every((s) => !(orderCounts[s] > 0)) && !loading && (
-                    <p className="text-sm text-gray-500">표시할 진행 중 주문이 없습니다.</p>
+                    <p className="text-sm text-gray-500">표시할 진행 중 주문이 없습니다. </p>
                 )}
             </div>
 
@@ -560,6 +629,19 @@ const Admin_Home = () => {
                 daily={visitDaily}
                 loading={visitDailyLoading}
             />
+
+            <br/>
+            {/* 서버 디스크 용량 표시 */}
+            {disk && (
+                <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                    <DiskRing
+                        usedPercent={disk.usedPercent}
+                        freePercent={disk.freePercent}
+                        freeHuman={disk.freeHuman}
+                        totalHuman={disk.totalHuman}
+                    />
+                </div>
+            )}
         </div>
     );
 };
