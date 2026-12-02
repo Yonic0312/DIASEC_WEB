@@ -63,8 +63,12 @@ public class MemberController {
 
     @PostMapping("/check-password")
     public ResponseEntity<?> checkPassword(@RequestBody MemberVo member) {
-        MemberVo foundMember = validateMemberExistence(member.getId());
+        String loginId = resolveLoginMemberId();
+        if (loginId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
 
+        MemberVo foundMember = validateMemberExistence(loginId);
         validatePassword(member.getPassword(), foundMember.getPassword());
         return ResponseEntity.ok().body("비밀번호 일치");
     }

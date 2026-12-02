@@ -291,7 +291,6 @@ const Modify = () => {
 
             try{
                 const res = await axios.post(`${API}/member/check-password`, {
-                    id,
                     password : nowPassword
                 }, { withCredentials: true});
 

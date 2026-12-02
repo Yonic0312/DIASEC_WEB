@@ -78,7 +78,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/member/login", "/api/member/register",
                     "/api/member/findId", "/api/member/findPwd",
-                    "/api/member/check-id", "/api/member/check-password", 
+                    "/api/member/check-id", 
                     "/api/member/check-email", "/api/member/me", "/api/member/check-phone", 
                     "/api/member/link-social", "/api/member/link-social/pending",
                     "/api/sms/**", "/login/**", "/oauth2/**", "/error"
