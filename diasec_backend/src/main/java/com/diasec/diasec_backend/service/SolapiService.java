@@ -143,6 +143,25 @@ public class SolapiService {
         return info.verified;
     }
 
+    public boolean consumeVerified(String to) {
+        String phone = normalizePhone(to);
+        if (phone.isEmpty()) return false;
+
+        CodeInfo info = store.get(phone);
+        if (info == null) return false;
+
+        synchronized (info) {
+            if (System.currentTimeMillis() > info.expireAt || !info.verified) {
+                if (System.currentTimeMillis() > info.expireAt) {
+                    store.remove(phone, info);
+                }
+                return false;
+            }
+            info.verified = false; store.remove(phone, info);
+            return true;
+        }
+    }
+
     public void send(String to, String text) {
         // 인증 헤더 만들기
         String path = "/messages/v4/send";

@@ -24,6 +24,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import com.diasec.diasec_backend.security.CustomUserDetails;
 import com.diasec.diasec_backend.service.CreditService;
 import com.diasec.diasec_backend.service.MemberService;
+import com.diasec.diasec_backend.service.SolapiService;
 import com.diasec.diasec_backend.vo.CreditVo;
 import com.diasec.diasec_backend.vo.MemberVo;
 
@@ -43,6 +44,9 @@ public class MemberController {
 
     @Autowired 
     private CreditService creditService;
+
+    @Autowired 
+    private SolapiService solapiService;
 
     @GetMapping("/check-id")
     public boolean checkDuplicatedId(@RequestParam String id) {
@@ -75,12 +79,20 @@ public class MemberController {
 
     @PostMapping("/modify-password")
     public ResponseEntity<?> modifyPassword(@RequestBody MemberVo member) {
-        MemberVo foundMember = validateMemberExistence(member.getId());
+        String loginId = resolveLoginMemberId();
+        if (loginId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("로그인이 필요합니다.");
+        }
+        if (member.getId() != null && !member.getId().isBlank() && !loginId.equals(member.getId())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("본인 계정만 비밀번호를 변경할 수 있습니다.");
+        }
+
+        MemberVo foundMember = validateMemberExistence(loginId);
 
         validatePassword(member.getCurrentPassword(), foundMember.getPassword());
 
         String encodedNewPassword = passwordEncoder.encode(member.getNewPassword());
-        memberService.modifyPassword(member.getId(), encodedNewPassword);
+        memberService.modifyPassword(loginId, encodedNewPassword);
         return ResponseEntity.ok("비밀번호 수정 완료");
     }
 
@@ -92,6 +104,10 @@ public class MemberController {
         }
 
         member.setPassword(passwordEncoder.encode(member.getPassword()));
+
+        if (member.getPhone() == null || !solapiService.consumeVerified(member.getPhone())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "휴대폰 인증을 완료해주세요.");
+        }
         
         memberService.registerMember(member);
 
@@ -207,6 +223,12 @@ public class MemberController {
             ? passwordEncoder.encode(member.getNewPassword())
             : foundMember.getPassword();
 
+            String nextPhone = member.getPhone() == null ? "" : member.getPhone().replaceAll("[^0-9]", "");
+            String currentPhone = foundMember.getPhone() == null ? "" : foundMember.getPhone().replaceAll("[^0-9]", "");
+            if (!nextPhone.equals(currentPhone) && !solapiService.consumeVerified(member.getPhone())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "휴대폰 인증을 완료해주세요.");
+            }
+
             copyMemberProperties(member, foundMember);
             member.setPassword(passwordUpdate);
             member.setProvider(foundMember.getProvider());
@@ -232,6 +254,7 @@ public class MemberController {
             }
 
         member.setId(loginId);
+        
         memberService.updateMember(member);
 
         return ResponseEntity.ok("회원정보 수정 완료");
