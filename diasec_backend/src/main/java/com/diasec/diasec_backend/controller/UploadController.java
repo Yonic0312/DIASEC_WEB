@@ -26,6 +26,7 @@ public class UploadController {
     public ResponseEntity<?> uploadCustomFrameTmp(@RequestPart("file") MultipartFile file) {
         try {
             // tmp/customFrames 폴더에 저장되도록 subDir를 이렇게 사용
+            imageUtil.assertCustomFrameImage(file);
             String url = imageUtil.saveImage(file, "tmp/customFrames");
             return ResponseEntity.ok(Map.of("url", url));
         } catch (Exception e) {

@@ -105,12 +105,14 @@ public class OrderService {
 
             if (file != null && !file.isEmpty()) {
                 try {
+                    imageUtil.assertCustomFrameImage(file);
                     String imageUrl = imageUtil.saveImage(file, "customFrames");
-                    String previewUrl = (previewFile != null && !previewFile.isEmpty())
-                        ? imageUtil.saveImage(previewFile, "customFrames")
-                        : imageUrl;
-
-                    // 주문 확정 시점에 저장된 URL 반영 (원본/미니 썸네일 분리)
+                    String previewUrl = imageUrl;
+                    if (previewFile != null && !previewFile.isEmpty()) {
+                        imageUtil.assertCustomFrameImage(previewFile);
+                        previewUrl = imageUtil.saveImage(previewFile, "customFrames");
+                    }
+                    // 주문 확정 시 저장된 URL 반영 (원본/미니 썸네일 분리)
                     item.setThumbnail(imageUrl);
                     item.setThumbnailPreview(previewUrl);
                 } catch (IOException e) {

@@ -3,12 +3,14 @@ package com.diasec.diasec_backend.util;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Base64;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +25,45 @@ public class ImageUtil {
 
     @Value("${file.access.url}")
     private String accessUrl;
+
+    private static final long MAX_CUSTOM_FRAME_BYTES = 50L * 1024 * 1024;
+    private static final Set<String> CUSTOM_FRAME_EXT = Set.of("jpg", "jpeg", "png", "heic", "heif");
+
+    public void assertCustomFrameImage(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new IOException("파일이 비어 있습니다.");
+        }
+        if (file.getSize() > MAX_CUSTOM_FRAME_BYTES) {
+            throw new IOException("50MB를 초과한 파일입니다.");
+        }
+
+        String name = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
+        int dot = name.lastIndexOf('.');
+        String ext = dot < 0 ? "" : name.substring(dot + 1);
+        if (!CUSTOM_FRAME_EXT.contains(ext)) {
+            throw new IOException("jpg, png, heic, heif만 업로드할 수 있습니다.");
+        }
+
+        try (InputStream in = file.getInputStream()) {
+            byte[] head = in.readNBytes(32);
+            if (!isImageHeader(ext, head)) {
+                throw new IOException("이미지 파일이 아닙니다.");
+            }
+        }
+    }
+
+    private boolean isImageHeader(String ext, byte[] head) {
+        if (head.length < 12) return false;
+        if (ext.equals("jpg") || ext.equals("jpeg")) {
+            return (head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8 && (head[2] & 0xFF) == 0xFF;
+        }
+        if (ext.equals("png")) {
+            return (head[0] & 0xFF) == 0x89 && head[1] == 0x50 && head[2] == 0x4E && head[3] == 0x47;
+        }
+        if (head[4] != 'f' || head[5] != 't' || head[6] != 'y' || head[7] != 'p') return false;
+        String brand = new String(head, 8, 4, java.nio.charset.StandardCharsets.US_ASCII).toLowerCase();
+        return Set.of("heic", "heix", "hevc", "hevx", "heim", "heis", "avci", "mif1", "msf1").contains(brand);
+    }
 
     public String saveImage(MultipartFile file, String subDir) throws IOException {
     // 파일 이름 유효성 확인
