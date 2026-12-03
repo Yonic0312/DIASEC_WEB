@@ -150,7 +150,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/collections/**").authenticated()
                 .requestMatchers("/api/inquiry/**").authenticated()
                 .requestMatchers("/api/faq/**").authenticated()
-                .requestMatchers("/api/notice/**").authenticated()
+                .requestMatchers("/api/notice/**").hasRole("ADMIN")
                 .requestMatchers("/api/event/**").authenticated()
 
                 // 4. 나머지

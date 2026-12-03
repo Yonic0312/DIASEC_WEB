@@ -102,11 +102,7 @@ public class NoticeController {
         if (notice.getNewImages() != null) {
             for (MultipartFile file : notice.getNewImages()) {
                 if (!file.isEmpty()) {
-                    String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
-                    File dest = new File(uploadDir + "/" + fileName);
-                    file.transferTo(dest);
-                    String imageUrl = accessUrl + "/" + fileName;
-                    finalUrls.add(imageUrl);
+                    finalUrls.add(imageUtil.saveImage(file, "notice"));
                 }
             }
         }
