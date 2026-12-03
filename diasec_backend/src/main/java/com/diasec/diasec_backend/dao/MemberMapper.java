@@ -24,17 +24,11 @@ public interface MemberMapper {
 
     MemberVo findByIdNameAndEmailOrPhone(MemberVo member);
 
-    String getRoleByEmailAndProvider(@Param("email") String email, @Param("provider") String provider);
-
     void updateMember(MemberVo member);
 
     void updatePassword(String id, String password);
 
     void deleteMember(String id);
-
-    // 카카오 로그인
-    MemberVo findByEmailAndProvider(String email, String provider);
-    void insertMember(MemberVo member);
 
     // 모든 회원 목록 가져오기
     List<MemberVo> getAllMembers();

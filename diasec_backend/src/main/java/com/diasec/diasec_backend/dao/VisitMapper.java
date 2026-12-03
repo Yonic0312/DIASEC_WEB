@@ -25,10 +25,6 @@ public interface VisitMapper {
         int upsertPageView(@Param("viewDate") LocalDate viewDate,
                            @Param("path") String path);
 
-        List<Map<String, Object>> selectPageViewsByDate(@Param("viewDate") LocalDate viewDate);
-
-        int selectPageViewTotalByDate(@Param("viewDate") LocalDate viewDate);
-
         List<Map<String, Object>> selectPageViewsByDateRange(@Param("startDate") String startDate,
                                                              @Param("endDate") String endDate);
 

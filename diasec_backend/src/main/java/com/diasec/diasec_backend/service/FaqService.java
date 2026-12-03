@@ -17,11 +17,6 @@ import lombok.RequiredArgsConstructor;
 public class FaqService {
     private final FaqMapper faqMapper;
 
-    // 전체 목록 가져오기
-    public List<FaqVo> getAllFaqs() {
-        return faqMapper.getAllFaqs();
-    }
-
     // 검색어로 필터
     public List<FaqVo> getFilteredFaqs(String category, String keyword) {
         return faqMapper.getFilteredFaqs(category, keyword);

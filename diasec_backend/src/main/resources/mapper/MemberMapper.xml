@@ -31,11 +31,6 @@
         SELECT * from member WHERE name = #{name} AND phone = #{phone};
     </select>
 
-    <select id="getRoleByEmailAndProvider" resultType="string">
-        SELECT role FROM member
-        WHERE email = #{email} AND provider = #{provider}
-    </select>
-
     <select id="findByIdNameAndEmailOrPhone" resultType="com.diasec.diasec_backend.vo.MemberVo">
         SELECT * FROM member WHERE id = #{id} AND name = #{name} AND (email = #{email} OR phone = #{phone})
     </select>
@@ -65,16 +60,6 @@
     <delete id="deleteMember" parameterType="String">
         DELETE FROM member WHERE id = #{id}
     </delete>
-
-    <!-- 카카오 로그인 -->
-    <select id="findByEmailAndProvider" resultType="com.diasec.diasec_backend.vo.MemberVo">
-        SELECT * FROM member WHERE email = #{email} AND provider = #{provider}
-    </select>
-
-    <insert id="insertMember">
-        INSERT INTO member (id, password, name, phone, email, nickname, provider)
-        VALUES (#{id}, #{password}, #{name}, #{phone}, #{email}, #{nickname}, #{provider})
-    </insert>
 
     <!-- 모든 회원 목록 가져오기 -->
     <select id="getAllMembers" resultType="com.diasec.diasec_backend.vo.MemberVo">

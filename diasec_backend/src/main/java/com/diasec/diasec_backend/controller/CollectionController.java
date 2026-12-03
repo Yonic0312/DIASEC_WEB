@@ -87,11 +87,6 @@ public class CollectionController {
         return service.getItemsByCollectionId(collectionId);
     }
 
-    // @GetMapping("/allItems")
-    // public List<CollectionItemVo> getAllItems() {
-    //     return service.getAllItems();
-    // }
-
     // 헤더 드롭다운 무한스크롤
     @GetMapping("/allItems/paged")
     public List<CollectionItemVo> getAllItemsPaged(

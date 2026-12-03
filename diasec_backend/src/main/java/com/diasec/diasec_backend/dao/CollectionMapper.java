@@ -14,14 +14,12 @@ public interface CollectionMapper {
     void insertCollection(CollectionVo vo);
     void updateCollection(CollectionVo vo);
     void updateCollectionItems(CollectionItemVo vo);
-    void updateCollectionItemsByProfile(CollectionItemVo vo); // 작가 프로필 이미지 동시 업데이트
     void updateCollectionItemsEditLabel(CollectionItemVo vo); // 작가 프로필 변경시 컬렉션명 수정
 
     void deleteCollection(int id);
     void deleteItemsByCollectionId(int collectionId);
 
     List<CollectionItemVo> getItemsByCollectionId(int collectionId);
-    List<CollectionItemVo> getAllItems();
     List<CollectionItemVo> getAllItemsPaged(String type, int size, int offset);
     void insertItem(CollectionItemVo vo);
     void deleteItem(int id);

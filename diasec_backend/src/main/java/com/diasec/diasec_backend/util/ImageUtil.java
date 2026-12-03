@@ -74,14 +74,6 @@ public class ImageUtil {
         return accessUrl + "/" + subDir + "/" + finalFilename;
     }
 
-    public String saveMultipartFile(MultipartFile file, String extension, String folder) throws IOException {
-        String fileName = UUID.randomUUID() + "." + extension;
-        Path savePath = Paths.get(uploadDir, folder, fileName);
-        Files.createDirectories(savePath.getParent());
-        file.transferTo(savePath.toFile());
-        return "/uploads/" + folder + "/" + fileName;
-    }
-
     // 업로드 URL을 디스크 파일로 변환. 업로드 폴더 밖이면 null
     public File resolveUploadFile(String url) {
         try {

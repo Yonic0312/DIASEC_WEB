@@ -53,13 +53,8 @@ public class CollectionService {
         );
     }
 
-
     public List<CollectionItemVo> getItemsByCollectionId(int collectionId) {
         return mapper.getItemsByCollectionId(collectionId);
-    }
-
-    public List<CollectionItemVo> getAllItems() {
-        return mapper.getAllItems();
     }
 
     // 헤더 드롭다운 무한스크롤

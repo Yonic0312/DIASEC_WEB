@@ -10,9 +10,6 @@ import com.diasec.diasec_backend.vo.FaqVo;
 
 @Mapper
 public interface FaqMapper {
-    
-    // 전체 목록 가져오기
-    List<FaqVo> getAllFaqs();
 
     // 검색어로 필터
     List<FaqVo> getFilteredFaqs(@Param("category") String category, @Param("keyword") String keyword);

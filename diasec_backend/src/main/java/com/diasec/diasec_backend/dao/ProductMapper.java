@@ -12,8 +12,6 @@ import com.diasec.diasec_backend.vo.ProductVo;
 public interface ProductMapper {
     void insertProduct(ProductVo product);
 
-    List<ProductVo> selectByCategory(@Param("category") String category);
-
     // 메인 상품 리스트에 이미지 가져오기
     List<ProductVo> selectProductsWithThumbnailByCategory(
         @Param("category") String category

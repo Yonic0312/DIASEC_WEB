@@ -159,15 +159,6 @@ public class SecurityConfig {
             .exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) -> {
 
-                    String uri = request.getRequestURI();
-
-                    // if ("/api/member/link-social".equals(uri)) {
-                    //     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    //     response.setContentType("application/json;charset=UTF-8");
-                    //     response.getWriter().write("{\"ㅡmessage\":\"아이디 또는 비밀번호가 일치하지 않습니다.\"}");
-                    //     return;
-                    // }
-
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType("application/json;charset=UTF-8");
                     response.getWriter().write("{\"error\":\"인증이 필요합니다.\"}");

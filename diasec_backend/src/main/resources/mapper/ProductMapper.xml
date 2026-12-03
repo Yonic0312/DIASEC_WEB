@@ -21,10 +21,6 @@
       VALUES (#{title}, #{price}, #{category}, #{author}, #{sortOrder})
     </insert>
 
-    <select id="selectByCategory" parameterType="string" resultType="com.diasec.diasec_backend.vo.ProductVo">
-      SELECT * FROM product WHERE category = #{category} ORDER BY created_at DESC
-    </select>
-
     <!-- 메인 상품 리스트에 이미지 가져오기 -->
     <select id="selectProductsWithThumbnailByCategory" resultType="com.diasec.diasec_backend.vo.ProductVo">
       SELECT 

@@ -522,27 +522,6 @@ public class MemberController {
         return null;
     }
 
-    // 현재 유저 정보 가져오기 (헤더)
-    private Map<String, Object> extractMemberInfo(MemberVo member, String nickname) {
-        Map<String, Object> result = new HashMap<>();
-            result.put("id", member.getId());
-            result.put("name", member.getName());
-            result.put("phone", member.getPhone());
-            result.put("gender", member.getGender());
-            result.put("birth", member.getBirth());
-            result.put("region", member.getRegion());
-            result.put("email", member.getEmail());
-            result.put("smsAgree", member.isSmsAgree());
-            result.put("emailAgree", member.isEmailAgree());
-            result.put("provider", member.getProvider());
-            result.put("role", member.getRole()); 
-            result.put("credit", member.getCredit()); 
-            if (nickname != null) {
-                result.put("nickname", nickname);
-         }
-         return result;
-    }
-
     // 관리자 - 유저 업데이트
     @PostMapping("/update-member")
     public ResponseEntity<?> updateMemberByAdmin(@RequestBody MemberVo member) {

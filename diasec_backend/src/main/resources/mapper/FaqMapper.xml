@@ -4,12 +4,6 @@
 
 <mapper namespace="com.diasec.diasec_backend.dao.FaqMapper">
 
-    <!-- 전체 목록 가져오기 -->
-    <select id="getAllFaqs" resultType="com.diasec.diasec_backend.vo.FaqVo">
-        SELECT faq_id as faqId, category, question, answer, created_at as createdAt FROM faq
-        ORDER BY created_at DESC
-    </select>
-
     <!-- 검색어로 필터 -->
     <select id="getFilteredFaqs" resultType="com.diasec.diasec_backend.vo.FaqVo">
         SELECT faq_id as faqId, category, question, answer, created_at as createdAt FROM faq
