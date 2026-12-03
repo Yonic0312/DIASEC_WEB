@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 import java.util.UUID;
 
@@ -33,7 +34,8 @@ public class ImageUtil {
         // 파일명 안전하게 처리 (공백 => 언더스코어, 특수문자 제거)
         String safeFilename = originalFilename
             .replaceAll(" ", "_")
-            .replaceAll("[^a-zA-Z0-9가-힣._-]","");
+            .replaceAll("[^a-zA-Z0-9가-힣._-]","")
+            .replace("..", "");
         
         // UUID 추가
         String finalFilename = UUID.randomUUID() + "_" + safeFilename;
@@ -85,7 +87,7 @@ public class ImageUtil {
             while (relative.startsWith("/") || relative.startsWith("\\")) {
                 relative = relative.substring(1);
             }
-
+            
             File base = new File(uploadDir).getCanonicalFile();
             File file = new File(base, relative).getCanonicalFile();
             String basePath = base.getPath();
@@ -101,15 +103,40 @@ public class ImageUtil {
     public void deleteImage(String url) {
         try {
             // URL에서 실제 파일 경로 추출
-            String relativePath = url.replace(accessUrl, "");
-            String fullPath = uploadDir + relativePath;
-
-            File file = new File(fullPath);
-            if (file.exists()) {
+            File file = resolveUploadFile(url);
+            if (file != null && file.isFile()) {
                 file.delete();
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    // 맞춤액자 이미지 임시 생성 -> 영구 저장 이동
+    public String commitTmpCustomFrameUrl(String tmpUrl) throws IOException {
+        if (tmpUrl == null || tmpUrl.isBlank()) return null;
+
+        // 이미 final이면 그대로
+        if (tmpUrl.contains("/uploads/customFrames/")) return tmpUrl;
+
+        // tmp URL만 허용
+        String tmpPrefix = accessUrl + "/tmp/customFrames/";
+        if (!tmpUrl.startsWith(tmpPrefix)) {
+            return tmpUrl;
+        }
+
+        String filename = tmpUrl.substring(tmpPrefix.length());
+        if (filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
+            throw new IOException("잘못된 파일 경로입니다.");
+        }
+        Path src = Paths.get(uploadDir, "tmp", "customFrames", filename);
+        Path dstDir = Paths.get(uploadDir, "customFrames");
+        Files.createDirectories(dstDir);
+        Path dst = dstDir.resolve(filename);
+
+        // move (같은 디스크면 빠름). 이미 있으면 덮어씀(정책 선택)
+        Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+
+        return accessUrl + "/customFrames/" + filename;
     }
 }
