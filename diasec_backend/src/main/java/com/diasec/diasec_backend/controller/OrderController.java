@@ -111,11 +111,16 @@ public class OrderController {
     // 주문 완료시 유저의 카트 목록 정리
     @PostMapping("/deleteList")
     public  ResponseEntity<?> deleteCartList(@RequestBody Map<String, Object> body) {
-        String id = (String) body.get("id");
+        String loginId = resolveLoginMemberId();
+        if (loginId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+        }
+
         List<Integer> cidList = (List<Integer>) body.get("cidList");
 
         try {
-            cartService.deleteCartItems(id, cidList);
+            cartService.deleteCartItems(loginId, cidList);
             return ResponseEntity.ok(Map.of("success", true));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("success", false, "message", e.getMessage()));
@@ -227,6 +232,19 @@ public class OrderController {
     ) {
         Map<String, Object> result = new HashMap<>();
         try {
+            OrderVo order = orderService.selectOrderInfoByItemId(itemId);
+            String authError = verifyOrderViewAuth(order, null);
+            if (authError != null) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "message", authError));
+            }
+
+            String currentStatus = order.getItems().get(0).getOrderStatus();
+            if (!isAdminUser() && !"배송완료".equals(currentStatus)) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "배송완료된 상품만 교환/반품 신청할 수 있습니다."));
+            }
+
             OrderItemsVo vo = new OrderItemsVo();
             vo.setItemId(itemId);
 
@@ -246,7 +264,7 @@ public class OrderController {
                 vo.setAccountNumber(null);
                 vo.setAccountHolder(null);
             }
-
+            
             boolean success = orderService.processClaim(vo);
             if (!success) {
                 return ResponseEntity.ok(Map.of(

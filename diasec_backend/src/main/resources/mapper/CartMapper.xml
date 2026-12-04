@@ -19,11 +19,11 @@
     <update id="updateQuantity">
         UPDATE cart
         SET quantity = #{quantity}
-        WHERE cid = #{cid}
+        WHERE cid = #{cid} AND id=#{id}
     </update>
 
     <delete id="deleteItemByCid">
-        DELETE FROM cart WHERE cid = #{cid}
+        DELETE FROM cart WHERE cid = #{cid} AND id = #{id}
     </delete>
 
     <delete id="deleteCartItems">

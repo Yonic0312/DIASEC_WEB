@@ -13,9 +13,9 @@ public interface CartMapper {
 
     List<CartVo> getCartByUserId(String id);
 
-    void updateQuantity(CartVo cartvo);
+    int updateQuantity(CartVo cartvo);
 
-    void deleteItemByCid(int cid);
+    int deleteItemByCid(@Param("cid")int cid, @Param("id") String id);
 
     void deleteCartItems(String id, List<Integer> pidList);
 

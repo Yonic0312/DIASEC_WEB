@@ -24,13 +24,13 @@ public class CartService {
         return cartMapper.getCartByUserId(id);
     }
 
-    public void updateQuantity(CartVo cartVo) {
-        cartMapper.updateQuantity(cartVo);
+    public int updateQuantity(CartVo cartVo) {
+        return cartMapper.updateQuantity(cartVo);
     }
 
     // 단일 삭제
-    public void deleteItemByCid(int cid) {
-        cartMapper.deleteItemByCid(cid);
+    public int deleteItemByCid(int cid, String id) {
+        return cartMapper.deleteItemByCid(cid, id);
     }
     
     // 복수 삭제

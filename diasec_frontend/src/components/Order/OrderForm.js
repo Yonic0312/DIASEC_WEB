@@ -654,8 +654,7 @@ const OrderForm = () => {
                     await axios.post(`${API}/order/deleteList`, {
                         id: member.id,
                         cidList: orderItems.map(item => item.cid),
-                    
-                });
+                }, { withCredentials: true });
             }
 
                 toast.success("주문이 완료되었습니다.");
