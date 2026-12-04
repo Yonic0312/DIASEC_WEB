@@ -61,6 +61,7 @@ public class SecurityConfig {
 
                 // 2. 공개 GET API (조회는 공개)
                 .requestMatchers(HttpMethod.GET, "/api/review/admin/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/review/eligible").authenticated()
                 .requestMatchers(HttpMethod.GET, 
                     "/api/collections/**",
                     "/api/product/**",

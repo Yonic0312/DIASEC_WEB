@@ -73,7 +73,7 @@ const ReviewWrite = () => {
     const fetchEligibleProducts = async () => {
         try {
             if (member?.id) {
-                const res = await axios.get(`${API}/review/eligible?id=${member.id}`);
+                const res = await axios.get(`${API}/review/eligible`, { withCredentials: true });
                 setEligibleProducts(res.data || []);
                 return;
             }

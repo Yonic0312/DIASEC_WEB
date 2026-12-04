@@ -7,7 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,12 +24,15 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.diasec.diasec_backend.security.CustomUserDetails;
 import com.diasec.diasec_backend.service.AdminOrderService;
 import com.diasec.diasec_backend.service.CreditService;
+import com.diasec.diasec_backend.service.MemberService;
 import com.diasec.diasec_backend.service.OrderService;
 import com.diasec.diasec_backend.service.ReviewService;
 import com.diasec.diasec_backend.util.ImageUtil;
 import com.diasec.diasec_backend.vo.CreditVo;
+import com.diasec.diasec_backend.vo.MemberVo;
 import com.diasec.diasec_backend.vo.OrderItemsVo;
 import com.diasec.diasec_backend.vo.OrderVo;
 import com.diasec.diasec_backend.vo.ReviewVo;
@@ -54,6 +60,9 @@ public class ReviewController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired 
+    private MemberService memberService;
 
     @Value("${file.upload.dir}")
     private String uploadDir;
@@ -113,8 +122,13 @@ public class ReviewController {
 
     // 리뷰 작성 부분 목록 가져오기
     @GetMapping("/eligible")
-    public List<ReviewVo> getEligible(@RequestParam String id) {
-        return reviewService.getEligibleReviews(id);
+    public ResponseEntity<?> getEligible() {
+        String loginId = resolveLoginMemberId();
+        if (loginId == null || loginId.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+        }
+        return ResponseEntity.ok(reviewService.getEligibleReviews(loginId));
     }
 
     /** 비회원: 주문번호 + 주문조회 비밀번호로 작성 가능한 배송중·배송완료·교환완료 상품 목록 */
@@ -158,22 +172,35 @@ public class ReviewController {
         @RequestPart(value = "images", required = false) List<MultipartFile> images
     ) {
         try {
+            String loginId = resolveLoginMemberId();
+            if (loginId == null || loginId.isBlank()) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("success", false, "message", "로그인이 필요합니다."));
+            }
+
             // 중복 리뷰/중복 적립 방지
             if (reviewService.existsReviewByItemId(itemId)) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("success", false, "message", "이미 작성된 리뷰입니다."));
             }
 
-            ResponseEntity<?> prepError = prepareItemForReview(itemId, null, id);
+            // 소유자 검사는 요청 id가 아니라 세션 아이디로
+            ResponseEntity<?> prepError = prepareItemForReview(itemId, null, loginId);
             if (prepError != null) return prepError;
 
-            Long oid = orderService.getOidByItemId((long) itemId);
+            OrderItemsVo item = orderService.selectOrderItemById((long) itemId);
+            if (item.getPid() == null || !item.getPid().equals(pid)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("success", false, "message", "주문 상품과 상품 번호가 일치하지 않습니다."));
+            }
+
+            Long oid = item.getOid();
             boolean rewardThisReview = reviewService.isFirstReviewOnOrder(oid);
 
             // 1. 후기 저장
             ReviewVo review = new ReviewVo();
-            review.setPid(pid);
-            review.setId(id);
+            review.setPid(item.getPid());
+            review.setId(loginId);
             review.setRating(rating);
             review.setTitle(title);
             review.setContent(content);
@@ -193,7 +220,7 @@ public class ReviewController {
             final int rewardAmount = rewardThisReview ? 5000 : 0;
             if (rewardAmount > 0) {
                 CreditVo rewardCredit = new CreditVo();
-                rewardCredit.setId(id);
+                rewardCredit.setId(loginId);
                 rewardCredit.setType("적립");
                 rewardCredit.setAmount(rewardAmount);
                 rewardCredit.setDescription("리뷰 작성 이벤트");
@@ -243,8 +270,14 @@ public class ReviewController {
             ResponseEntity<?> prepError = prepareItemForReview(itemId, oid, null);
             if (prepError != null) return prepError;
 
+            OrderItemsVo item = orderService.selectOrderItemById((long) itemId);
+            if (item.getPid() == null || !item.getPid().equals(pid)) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("success", false, "message", "주문 상품과 상품 번호가 일치하지 않습니다."));
+            }
+
             ReviewVo review = new ReviewVo();
-            review.setPid(pid);
+            review.setPid(item.getPid());
             review.setId("");
             review.setRating(rating);
             review.setTitle(title);
@@ -363,5 +396,26 @@ public class ReviewController {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("success", false));
         }
+    }
+
+    private String resolveLoginMemberId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+            || "anonymousUser".equals(authentication.getPrincipal())) {
+        return null;
+        }
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof CustomUserDetails userDetails) {
+            return userDetails.getMember().getId();
+        }
+        if (principal instanceof OAuth2User oAuth2User) {
+            String provider = oAuth2User.getAttribute("provider");
+            String providerUid = oAuth2User.getAttribute("providerUid");
+            String email = oAuth2User.getAttribute("email");
+            MemberVo member = memberService.findByProviderUid(provider, providerUid);
+            if (member == null) member =memberService.findWebMemberByEmail(email);
+            return member != null ? member.getId() : null;
+        }
+        return null;
     }
 }
