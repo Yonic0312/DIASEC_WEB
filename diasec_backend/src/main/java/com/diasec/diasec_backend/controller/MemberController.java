@@ -526,6 +526,7 @@ public class MemberController {
     // 관리자 - 유저 업데이트
     @PostMapping("/update-member")
     public ResponseEntity<?> updateMemberByAdmin(@RequestBody MemberVo member) {
+        member.setPassword(null);
         memberService.updateMember(member);
         return ResponseEntity.ok("회원 정보가 수정되었습니다.");
     }
