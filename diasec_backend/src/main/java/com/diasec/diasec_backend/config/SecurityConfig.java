@@ -90,35 +90,9 @@ public class SecurityConfig {
 
                 // 4. 비회원 주문 관련
                 .requestMatchers(
-                    "/api/order/insert", "/api/order/guest-search", "/api/order/detail/**", 
-                    "/api/order/cancel", "/api/order/guest-reset-password"
-                ).permitAll()
-
-                // 맞춤액자: 비회원도 이미지 tmp 업로드 후 URL만 주문에 실음
-                .requestMatchers(HttpMethod.POST, "/api/uploads/customFrames/tmp").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/visit/track").permitAll() // 조회수
-
-                // 4. 비회원 주문 관련
-                .requestMatchers(
                     "/api/order/insert", "/api/order/guest-search", "/api/order/detail/**",
-                    "/api/order/cancel", "/api/order/guest-reset-password", "/api/order/update-retouch",
+                    "/api/order/cancel", "/api/order/cancelRequest", "/api/order/claim", "/api/order/guest-reset-password", "/api/order/update-retouch",
                     "/api/order/retouch/*/approve", "/api/order/retouch/*/reject"
-                ).permitAll()
-
-                // 방문자 집계 (비로그인 포함)
-                .requestMatchers(HttpMethod.POST, "/api/visit/track").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/visit/page").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/site-setting/**").permitAll()
-
-                
-
-                // 기업컨설팅 (비회원 신청·조회)
-                .requestMatchers(
-                    "/api/biz-consult/register",
-                    "/api/biz-consult/list",
-                    "/api/biz-consult/view/**",
-                    "/api/biz-consult/check-password",
-                    "/api/biz-consult/delete"
                 ).permitAll()
 
                 .requestMatchers(
@@ -128,10 +102,20 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.POST, "/api/review/guest-eligible", "/api/review/guest-write").permitAll()
 
+                .requestMatchers(HttpMethod.PATCH, "/api/faq/view/**").permitAll()
+
                 // 5. 관리자
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers("/api/product/insert", "/api/order/delete", "/api/inquiry/answer", "/api/event/insert").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/event/order").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/product/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/event/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/event/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/event/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/collections/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/collections/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/faq/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/faq/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/faq/**").hasRole("ADMIN")
+                .requestMatchers("/api/order/delete", "/api/inquiry/answer").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/review/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/review/hide/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/review/delete/**").hasRole("ADMIN")
@@ -148,11 +132,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/order/**").authenticated()
                 .requestMatchers("/api/review/**").authenticated()
                 .requestMatchers("/api/wishlist/**").authenticated()
-                .requestMatchers("/api/collections/**").authenticated()
                 .requestMatchers("/api/inquiry/**").authenticated()
-                .requestMatchers("/api/faq/**").authenticated()
                 .requestMatchers("/api/notice/**").hasRole("ADMIN")
-                .requestMatchers("/api/event/**").authenticated()
 
                 // 4. 나머지
                 .anyRequest().authenticated()

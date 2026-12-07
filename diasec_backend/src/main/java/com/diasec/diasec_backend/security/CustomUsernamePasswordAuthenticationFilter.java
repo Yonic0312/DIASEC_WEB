@@ -53,15 +53,19 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
         // SecurityContextHolder에 인증 정보 저장
         SecurityContextHolder.getContext().setAuthentication(authResult);
 
+        if (request.getSession(false) != null) {
+            request.changeSessionId();
+        }
+
         // 세션에 SecurityContext 저장 (기본 세션 기반 인증 유지)
-        request.getSession().setAttribute(
+        request.getSession(true).setAttribute(
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                 SecurityContextHolder.getContext()
         );
 
         // 프론트엔드에 JSON 응답 반환
         response.setStatus(HttpServletResponse.SC_OK);
-        response.setContentType("application/json");
+        response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write("{\"success\": true}");
     }
 }
