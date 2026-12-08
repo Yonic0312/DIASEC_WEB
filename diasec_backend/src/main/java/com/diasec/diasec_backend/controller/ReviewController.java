@@ -197,6 +197,12 @@ public class ReviewController {
             Long oid = item.getOid();
             boolean rewardThisReview = reviewService.isFirstReviewOnOrder(oid);
 
+            boolean hasImage = images != null && images.stream().anyMatch(file -> file != null && !file.isEmpty());
+            if (!hasImage) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "리뷰 이미지를 최소 1장 이상 업로드해주세요."));
+            }
+
             // 1. 후기 저장
             ReviewVo review = new ReviewVo();
             review.setPid(item.getPid());
@@ -274,6 +280,12 @@ public class ReviewController {
             if (item.getPid() == null || !item.getPid().equals(pid)) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("success", false, "message", "주문 상품과 상품 번호가 일치하지 않습니다."));
+            }
+
+            boolean hasImage = images != null && images.stream().anyMatch(file -> file != null && !file.isEmpty());
+            if (!hasImage) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "리뷰 이미지를 최소 1장 이상 업로드해주세요."));
             }
 
             ReviewVo review = new ReviewVo();
