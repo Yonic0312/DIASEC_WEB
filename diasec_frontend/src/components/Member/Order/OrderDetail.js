@@ -180,7 +180,8 @@ const OrderDetail = () => {
     ];
 
     // 상태 제한: 결제완료/배송준비중만 수정 가능
-    const canEditRetouchByStatus = (status) => ['입금대기', '결제완료'].includes(status);
+    const canEditRetouchByStatus = (status) => 
+        ['입금대기', '결제완료', '배송준비중'].includes(status);
 
     // order item 값 -> draft로 변환
     const openRetouchModal = (item) => {

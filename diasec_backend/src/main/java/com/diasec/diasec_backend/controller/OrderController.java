@@ -406,6 +406,17 @@ public class OrderController {
                     .body(Map.of("success", false, "message", authError));
             }
 
+            OrderItemsVo item = orderMapper.selectOrderItemById(itemId);
+            if (item == null) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "주문 상품을 찾을 수 없습니다."));
+            }
+            String status = item.getOrderStatus();
+            if (!"입금대기".equals(status) && !"결제완료".equals(status) && !"배송준비중".equals(status)) {
+                return ResponseEntity.badRequest() 
+                    .body(Map.of("success", false, "message", "입금대기, 결제완료, 배송준비중 상태에서만 보정 요청을 수정할 수 있습니다."));
+            }
+
             int retouchEnabled = Integer.parseInt(body.get("retouchEnabled").toString());
             String retouchTypes = body.get("retouchTypes") == null ? null : body.get("retouchTypes").toString();
             String retouchNote = body.get("retouchNote") == null ? null : body.get("retouchNote").toString();
