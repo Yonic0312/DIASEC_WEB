@@ -85,15 +85,7 @@ const OrderList = () => {
         })
             .then(res => res.json())
             .then(data => {
-                const filtered =data.flatMap(order => {
-                    const matchingItems = order.items.filter(item =>
-                        (statusFilter === '전체' || item.orderStatus === statusFilter) &&
-                        order.createdAt.slice(0, 10) >= startDate && 
-                        order.createdAt.slice(0, 10) <= endDate
-                    );
-                    return matchingItems.length > 0 ? [{ ...order, items: matchingItems }] : [];
-                });
-                setOrderList(filtered);
+                setOrderList(Array.isArray(data) ? data : []);
             })
             .catch(err => console.error("주문 목록 불러오기 실패", err));
     };

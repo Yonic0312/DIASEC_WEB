@@ -126,9 +126,17 @@
 
     <!-- 날짜, 타입 필터로 값 가져오기 -->
     <select id="selectOrderListWithFilter" resultMap="orderMap" resultType="com.diasec.diasec_backend.vo.OrderVo">
-        SELECT * FROM orders
-        WHERE id = #{id} AND created_at BETWEEN CONCAT(#{startDate}, ' 00:00:00') AND CONCAT(#{endDate}, ' 23:59:59')
-        ORDER BY created_at DESC
+        SELECT * FROM orders o
+        WHERE o.id = #{id} 
+          AND o.created_at BETWEEN CONCAT(#{startDate}, ' 00:00:00') AND CONCAT(#{endDate}, ' 23:59:59')
+          <if test="status != null and status != '' and status != '전체'">
+            AND EXISTS (
+                SELECT 1 FROM order_items oi
+                WHERE oi.oid = o.oid
+                    AND oi.order_status = #{status}
+            )
+          </if>
+        ORDER BY o.created_at DESC
     </select>
 
     <!-- 1. itemId로 oid 조회 -->

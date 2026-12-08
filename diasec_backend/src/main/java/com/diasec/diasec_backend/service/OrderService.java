@@ -125,13 +125,21 @@ public class OrderService {
     // 주문내역 조회 리스트 가져오기 (주문 목록 날짜, 타입)
     public List<OrderVo> selectOrderListWithFilter(String id, String startDate, String endDate, String status) {
         List<OrderVo> orders = orderMapper.selectOrderListWithFilter(id, startDate, endDate, status);
+        boolean filterByStatus = status != null && !status.isBlank() && !"전체".equals(status);
         
+        List<OrderVo> result = new ArrayList<>();
         for (OrderVo order : orders) {
             List<OrderItemsVo> items = orderMapper.selectOrderItems(order.getOid());
-            order.setItems(items);
+            if (filterByStatus) {
+                items.removeIf(item -> !status.equals(item.getOrderStatus()));
+            }
+                if (items.isEmpty()) {
+                    continue;
+                }
+                order.setItems(items);
+                result.add(order);
         }
-        
-        return orders;
+        return result;
     }
 
     // 주문목록 상세페이지
