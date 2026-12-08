@@ -125,7 +125,7 @@ public class AdminBizPartnerController {
         }
     }
 
-    // 신청글 삭제 + 파트너 권한 제거
+    // 신청글만 삭제. 회원 파트너 권한은 유지
     @PostMapping("/delete")
     public ResponseEntity<?> delete(@RequestBody Map<String, Object> payload) {
         try {
@@ -140,6 +140,24 @@ public class AdminBizPartnerController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("삭제 실패");
+        }
+    }
+
+    // 회원 파트너 권한만 제거. 신청글은 남김
+    @PostMapping("/revoke")
+    public ResponseEntity<?> revoke(@RequestBody Map<String, Object> payload) {
+        try {
+            if (payload == null || payload.get("id") == null) {
+                return ResponseEntity.badRequest().body("id가 필요합니다.");
+            }
+            Long id = Long.valueOf(payload.get("id").toString());
+            bizPartnerService.revokePartner(id);
+            return ResponseEntity.ok("파트너 권한이 제거되었습니다.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("권한 제거 실패");
         }
     }
 }

@@ -76,16 +76,31 @@ public class BizPartnerService {
         return result;
     }
 
+    @Transactional 
     public void approve(Long id, String adminReply) {
         var app = bizPartnerMapper.getApplicationDetail(id);
+        if (app == null) {
+            throw new IllegalArgumentException("신청 정보를 찾을 수 없습니다.");
+        }
+        if (app.getMemberId() == null || app.getMemberId().isBlank()) {
+            throw new IllegalStateException("회원 정보를 찾을 수 없습니다.");
+        }
+        
         bizPartnerMapper.approveApplication(id, adminReply);
         // 승인 시점 이후 주문부터 누적하므로 시작 등급은 신규
         bizPartnerMapper.updateMemberPartner(app.getMemberId(), "승인", "신규");
         sendResultSms(app.getPhone(), true);
     }
 
+    @Transactional
     public void reject(Long id, String adminReply) {
         var app = bizPartnerMapper.getApplicationDetail(id);
+        if (app == null) {
+            throw new IllegalArgumentException("신청 정보를 찾을 수 없습니다.");
+        }
+        if (app.getMemberId() == null || app.getMemberId().isBlank()) {
+            throw new IllegalStateException("회원 정보를 찾을 수 없습니다.");
+        }
         bizPartnerMapper.rejectApplication(id, adminReply);
         bizPartnerMapper.updateMemberPartner(app.getMemberId(), "미승인", null);
         sendResultSms(app.getPhone(), false);
@@ -128,7 +143,7 @@ public class BizPartnerService {
         return bizPartnerMapper.countPending();
     }
 
-    /** 신청글 삭제 + 해당 회원 파트너 권한 제거 */
+    // 신청글과 첨부만 삭제. 회원 파트너 권한은 유지
     @Transactional
     public void deleteApplication(Long id) {
         BizPartnerApplicationVo app = bizPartnerMapper.getApplicationDetail(id);
@@ -141,11 +156,21 @@ public class BizPartnerService {
             throw new IllegalStateException("신청글 삭제에 실패했습니다.");
         }
 
-        if (app.getMemberId() != null && !app.getMemberId().isBlank()) {
-            bizPartnerMapper.clearMemberPartner(app.getMemberId());
-        }
         if (app.getBusinessLicensePath() != null && !app.getBusinessLicensePath().isBlank()) {
             imageUtil.deleteImage(app.getBusinessLicensePath());
         }
+    }
+
+    /* 회원 파트너 권한만 제거. 신청글은 남김 */
+    @Transactional 
+    public void revokePartner(Long id) {
+        BizPartnerApplicationVo app = bizPartnerMapper.getApplicationDetail(id);
+        if (app == null) {
+            throw new IllegalArgumentException("신청 정보를 찾을 수 없습니다.");
+        }
+        if (app.getMemberId() == null || app.getMemberId().isBlank()) {
+            throw new IllegalStateException("회원 정보를 찾을 수 없습니다.");
+        }
+        bizPartnerMapper.clearMemberPartner(app.getMemberId());
     }
 }

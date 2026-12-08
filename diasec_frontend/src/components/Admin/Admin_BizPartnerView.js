@@ -72,16 +72,30 @@ const Admin_BizPartnerView = () => {
     };
 
     const handleDelete = () => {
-        if (!window.confirm('이 신청글을 삭제할까요?\n해당 회원의 파트너 권한도 함께 제거됩니다.')) return;
+        if (!window.confirm('이 신청글을 삭제할까요?\n회원의 파트너 권한은 유지됩니다.')) return;
         axios.post(`${API}/admin/biz-partner/delete`,
             { id: Number(id) },
             { withCredentials: true })
             .then(() => {
-                toast.success('삭제 완료 · 파트너 권한이 제거되었습니다.');
+                toast.success('신청글이 삭제되었습니다.');
                 refreshAdminCounts();
                 navigate('/admin_BizPartnerList');
             })
             .catch((e) => toast.error(e.response?.data || '삭제 실패'));
+    };
+
+    const handleRevoke = () => {
+        if (!window.confirm('이 회원의 파트너 권한을 제거할까요?\n신청글은 삭제되지 않습니다.')) return;
+        axios.post(`${API}/admin/biz-partner/revoke`,
+            { id: Number(id) },
+            { withCredentials: true })
+            .then(() => {
+                toast.success('파트너 권한이 제거되었습니다.');
+                refreshAdminCounts();
+                navigate('/admin_BizPartnerList');
+            })
+            .catch((e) => toast.error(e.response?.data || '권한 제거 실패'));
+        
     };
 
     if (!post) return <div className="p-10 text-center">불러오는 중...</div>
@@ -99,7 +113,12 @@ const Admin_BizPartnerView = () => {
                         <button onClick={handleReject} className="bg-gray-700 text-white px-4 py-2 rounded">미승인</button>
                     </>
                 )}
-                <button onClick={handleDelete} className="bg-red-600 text-white px-4 py-2 rounded">삭제</button>
+                {!(post.status === '승인' && post.partnerStatus === '승인') && (
+                    <button onClick={handleDelete} className="bg-red-600 text-white px-4 py-2 rounded">신청글 삭제</button>
+                )}
+                {post.status === '승인' && post.partnerStatus === '승인' && (
+                    <button onClick={handleRevoke} className="bg-red-800 text-white px-4 py-2 rounded">파트너 권한 제거</button>
+                )}
             </div>
 
             <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
