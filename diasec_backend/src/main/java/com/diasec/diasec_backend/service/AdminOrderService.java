@@ -1,3 +1,5 @@
+// 서버 코드와 다름 붙여넣기 금지
+
 package com.diasec.diasec_backend.service;
 
 import java.util.HashMap;
@@ -25,6 +27,7 @@ public class AdminOrderService {
     private final OrderService orderService;
     private final CreditService creditService;
     private final SolapiService solapiService;
+    private final ProductService productService;
 
     // 상태별 주문 리스트 조회
     public List<OrderItemsVo> getOrderItemsByStatus(String status, String startDate, String endDate, String keyword, String category) {
@@ -215,8 +218,18 @@ public class AdminOrderService {
 
     @Transactional
     public Map<String, Object> updateStatusWithSideEffects(Long itemId, String newStatus, String id, int usedCredit, Long oid) {
+        OrderItemsVo currentItem = orderMapper.selectOrderItemById(itemId);
+        String previousStatus = currentItem == null ? null : currentItem.getOrderStatus();
+
         boolean success = updateOrderItemStatus(itemId, newStatus);
         if (!success) return Map.of("success", false);
+
+        if (("취소".equals(newStatus) || "환불완료".equals(newStatus))
+                && currentItem != null
+                && !"취소".equals(previousStatus)
+                && !"환불완료".equals(previousStatus)) {
+            productService.decreaseProductSales(currentItem.getPid(), currentItem.getQuantity());
+        }
 
         int deletedCustomFrameOriginal = 0;
 

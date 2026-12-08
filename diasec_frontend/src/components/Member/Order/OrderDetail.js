@@ -346,43 +346,38 @@ const OrderDetail = () => {
     const steps = ['입금대기', '결제완료', '배송준비중', '배송중', '배송완료'];
     const currentStepIndex = steps.indexOf(order.items[0].orderStatus);
 
-    // 주문 취소 함수
+    // 주문 취소 함수 — 고객 요청은 항상 취소요청
     const handleCancel = (item) => {
         const status = order.items[0].orderStatus;
-        const isPaid = status === '결제완료';
-        const message = isPaid
-            ? '결제된 주문입니다. 취소 요청만 가능합니다. 취소 요청을 보내시겠습니까?'
-            : `"${item.title}"을(를) 취소하겠습니까?`
-        if (!window.confirm(message)) return;
+        if (status !== '입금대기' && status !== '결제완료') {
+            toast.warn('해당 주문은 현재 취소할 수 없습니다.');
+            return;
+        }
+        if (!window.confirm('취소 요청을 보내시겠습니까?')) return;
 
-        fetch(`${API}${isPaid ? '/order/cancelRequest' : '/order/cancel'}`, {
-            credentials:'include',
+        fetch(`${API}/order/cancelRequest`, {
+            credentials: 'include',
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                oid: item.oid, 
-                pid: item.pid,
-                usedCredit: order.usedCredit || 0,
+            body: JSON.stringify({
+                oid: item.oid,
                 id: member?.id,
-                ...(!member?.id && guestPasswordFromSearch
-                    ? { guestPassword : guestPasswordFromSearch }
-                : {})
             })
         })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                toast.success(isPaid ? '취소 요청이 접수되었습니다.' : '주문이 취소되었습니다.');
-                if (member) {
-                    navigate('/orderList');
+                    toast.success('취소 요청이 접수되었습니다.');
+                    if (member) {
+                        navigate('/orderList');
+                    } else {
+                        navigate('/guestOrderSearch');
+                    }
                 } else {
-                    navigate('/guestOrderSearch');
-                }   
-            } else {
-                toast.error((isPaid ? '취소 요청 실패:' : '취소 실패 : ') + data.message);
-            }
-        })
-        .catch(err => toast.error('요청 실패'));
+                    toast.error('취소 요청 실패: ' + data.message);
+                }
+            })
+            .catch(() => toast.error('요청 실패'));
     };
 
     const addClaimFiles = (files) => {

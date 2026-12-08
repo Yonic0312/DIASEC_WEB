@@ -81,6 +81,8 @@ public interface ProductMapper {
 
     // 상품 판매량 업데이트
     void updateProductSales(@Param("pid") Long pid, @Param("quantity") int quantity);
+
+    void decreaseProductSales(@Param("pid") Long pid, @Param("quantity") int quantity);
     
     // 컬렉션 목록 조회
     List<Map<String, Object>> selectCollections();

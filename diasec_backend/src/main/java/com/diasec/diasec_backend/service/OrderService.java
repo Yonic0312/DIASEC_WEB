@@ -153,8 +153,11 @@ public class OrderService {
 
     public OrderVo selectOrderByOid(Long oid) {
         OrderVo order = orderMapper.selectOrderByOid(oid);
-        List<OrderItemsVo> items = orderMapper.selectOrderItems(oid);
+        if (order == null) {
+            return null;
+        }
 
+        List<OrderItemsVo> items = orderMapper.selectOrderItems(oid);
         for (OrderItemsVo item : items) {
             item.setClaimFiles(orderMapper.selectOrderItemClaimFiles(item.getItemId()));
         }

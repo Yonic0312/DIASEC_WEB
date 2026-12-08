@@ -199,6 +199,12 @@
       WHERE pid = #{pid}
     </update>
 
+    <update id="decreaseProductSales">
+      UPDATE product
+      SET sales = GREATEST(sales - #{quantity}, 0)
+      WHERE pid = #{pid}
+    </update>
+
     <!-- 컬렉션 목록 조회 -->
     <select id="selectCollections" resultType="map">
         SELECT id, name, display_name

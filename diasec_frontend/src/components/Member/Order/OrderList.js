@@ -98,39 +98,23 @@ const OrderList = () => {
         }
     }, [member, startDate, endDate, statusFilter]);
 
-    // 주문 취소 함수
+    // 주문 취소 함수 — 고객 요청은 항상 취소요청
     const handleCancelOrder = (order) => {
-        if (order.items.every(item => item.orderStatus === '입금대기')) {
-            if (!window.confirm(`주문번호 ${order.oid}의 전체 상품을 취소하시겠습니까?`)) return;
-            // 즉시 취소 처리
-            fetch(`${API}/order/cancel`, {
+        const canRequest = order.items.every(item =>
+            item.orderStatus === '입금대기' || item.orderStatus === '결제완료'
+        );
+        if (!canRequest) {
+            toast.warn('해당 주문은 현재 취소할 수 없습니다.');
+            return;
+        }
+        if (!window.confirm(`주문번호 ${order.oid}의 취소 요청을 보내시겠습니까?`)) return;
+
+        fetch(`${API}/order/cancelRequest`, {
             method: 'POST',
-            credentials:'include',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ 
-                id: member.id, 
-                oid: order.oid,
-                usedCredit: order.usedCredit 
-                }) 
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                toast.success('주문이 취소되었습니다.');
-                handleSearch();
-            } else {
-                toast.error('취소 실패 : ' + data.message);
-            }
+            body: JSON.stringify({ oid: order.oid, id: member.id })
         })
-        .catch(err => toast.error('요청 실패'));    
-        } else if (order.items.every(item => item.orderStatus === '결제완료')) {
-            if (!window.confirm(`결제된 주문입니다. 취소 요청만 가능합니다. 취소 요청을 보내시겠습니까?`)) return;
-            // 취소 요청 API 호출
-            fetch(`${API}/order/cancelRequest`, {
-                method: 'POST',
-                headers: {'Content-Type' : 'application/json' },
-                body: JSON.stringify({ oid: order.oid, id: member.id })
-            })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
@@ -140,10 +124,7 @@ const OrderList = () => {
                     toast.error('취소 요청 실패: ' + data.message);
                 }
             })
-            .catch(err => toast.error('요청 실패'));
-        } else {
-            toast.warn('해당 주문은 현재 취소할 수 없습니다.');
-        }     
+            .catch(() => toast.error('요청 실패'));
     };
 
     // 페이징
