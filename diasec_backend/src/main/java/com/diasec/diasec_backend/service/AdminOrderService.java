@@ -233,7 +233,7 @@ public class AdminOrderService {
 
         int deletedCustomFrameOriginal = 0;
 
-        // 맞춤액자: 배송완료 시 원본(고해상) 파일 삭제 + 배송완료 시각 기록(썸네일 30일 자동삭제 기준)
+        // 맞춤액자: 배송완료 시 원본(고해상) 파일 삭제 + 배송완료 시각 기록(썸네일 7일 자동삭제 기준)
         if ("배송완료".equals(newStatus)) {
             OrderItemsVo row = orderMapper.selectOrderItemById(itemId);
             if (row != null && "customFrames".equals(row.getCategory())) {

@@ -308,7 +308,7 @@ const Order_Detail = () => {
         if (newStatus === '배송완료' && item.category === 'customFrames') {
             const ok3 = window.confirm(
                 '맞춤액자 고해상 원본 이미지는 서버에서 삭제됩니다. (복구 불가)\n' +
-                '150px 썸네일은 배송완료 시점으로부터 최대 30일 보관 후 자동 삭제됩니다.\n' +
+                '150px 썸네일은 배송완료 시점으로부터 최대 7일 보관 후 자동 삭제됩니다.\n' +
                 '계속할까요?'
             );
             if (!ok3) return;

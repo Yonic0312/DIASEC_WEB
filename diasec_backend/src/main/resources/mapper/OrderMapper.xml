@@ -512,12 +512,12 @@
         UPDATE order_item_file
         SET
             status='APPROVED',
-            delete_scheduled_at = DATE_ADD(NOW(), INTERVAL 30 DAY)
+            delete_scheduled_at = DATE_ADD(NOW(), INTERVAL 7 DAY)
         WHERE item_id = #{itemId}
             AND role = 'RETOUCH_PREVIEW'
     </update>
 
-    <!-- 30일 지난 파일 검색용 -->
+    <!-- 7일 지난 파일 검색용 -->
     <select id="selectRetouchPreviewToDelete" resultType="com.diasec.diasec_backend.vo.OrderItemFileVo">
         <![CDATA[
             SELECT
@@ -553,7 +553,7 @@
             AND deleted_at IS NULL
     </update>
 
-    <!-- 맞춤액자: 배송완료 후 30일 경과한 썸네일만 정리 -->
+    <!-- 맞춤액자: 배송완료 후 7일 경과한 썸네일만 정리 -->
     <select id="selectCustomFrameStalePreviewItems" resultType="OrderItemsVo">
         <![CDATA[
         SELECT

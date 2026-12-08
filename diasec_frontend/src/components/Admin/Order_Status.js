@@ -135,7 +135,7 @@ const Order_Status = () => {
         if (newStatus === '배송완료' && category === 'customFrames') {
             const ok3 = window.confirm(
                 '맞춤액자 고해상 원본 이미지는 서버에서 삭제됩니다. (복구 불가)\n' +
-                '150px 썸네일은 배송완료 시점으로부터 최대 30일 보관 후 자동 삭제됩니다.\n' +
+                '150px 썸네일은 배송완료 시점으로부터 최대 7일 보관 후 자동 삭제됩니다.\n' +
                 '계속할까요?'
             );
             if (!ok3) return;
@@ -198,7 +198,7 @@ const Order_Status = () => {
         customFrames: '맞춤액자'
     };
 
-    /** 맞춤액자: DB에 경로가 남아 있으면 서버 파일로 간주 (배송완료 시 원본 컬럼 NULL, 150px는 30일 후 NULL) */
+    /** 맞춤액자: DB에 경로가 남아 있으면 서버 파일로 간주 (배송완료 시 원본 컬럼 NULL, 150px는 7일 후 NULL) */
     const hasStoredImagePath = (v) =>
         v != null && String(v).trim() !== '';
 
