@@ -136,7 +136,11 @@ public class MemberController {
         String nickname = null;
 
         if (principal instanceof CustomUserDetails userDetails) {
-            member = userDetails.getMember();
+            String loginId = userDetails.getMember().getId();
+            member = memberService.selectMemberById(loginId);
+            if (member == null) {
+                return ResponseEntity.ok().body(Map.of("loggedIn", false, "message", "회원 정보를 찾을 수 없습니다."));
+            }
         } else if (principal instanceof org.springframework.security.oauth2.core.user.OAuth2User oAuth2User) {
             String provider = oAuth2User.getAttribute("provider");
             String providerUid = oAuth2User.getAttribute("providerUid");
