@@ -15,4 +15,5 @@ public interface EventMapper {
     int deleteEvent(int eventId);
     Integer selectMinSortOrder();
     int updateEventSortOrder(@Param("eventId") int eventId, @Param("sortOrder") int sortOrder);
+    void updateEventStatus(@Param("eventId") int eventId, @Param("status") String status);
 }

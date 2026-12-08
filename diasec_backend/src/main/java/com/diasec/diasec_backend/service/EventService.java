@@ -1,5 +1,6 @@
 package com.diasec.diasec_backend.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,32 @@ public class EventService {
     private EventMapper eventMapper;
 
     public List<EventVo> getEventsByStatus(String status) {
-        return eventMapper.getEventsByStatus(status);
+        List<EventVo> events = eventMapper.getEventsByStatus("all");
+        LocalDate today = LocalDate.now();
+        for (EventVo event : events) {
+            if ("ongoing".equals(event.getStatus()) && isPeriodEnded(event.getPeriod(), today)) {
+                event.setStatus("ended");
+                eventMapper.updateEventStatus(event.getEventId(), "ended");
+            }
+        }
+        if ("all".equals(status)) {
+            return events;
+        }
+        return events.stream()
+            .filter(event -> status.equals(event.getStatus()))
+            .toList();
+    }
+
+    private boolean isPeriodEnded(String period, LocalDate today) {
+        if (period == null || period.contains("당사") || !period.contains("~")) {
+            return false;
+        }
+        String end = period.substring(period.indexOf('~') + 1).trim();
+        try {
+            return today.isAfter(LocalDate.parse(end));
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public EventVo getEventById(int eventId) {

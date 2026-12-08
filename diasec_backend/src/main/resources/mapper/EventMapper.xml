@@ -42,6 +42,12 @@
         WHERE event_id = #{eventId}
     </update>
 
+    <update id="updateEventStatus">
+        UPDATE event
+        SET status = #{status}
+        WHERE event_id = #{eventId}
+    </update>
+
     <delete id="deleteEvent">
         DELETE FROM event WHERE event_id = #{eventId}
     </delete>
