@@ -47,7 +47,7 @@
     <select id="getLatestNotices">
         SELECT title, content, pinned, created_at as createdAt, image_url as imageUrl, notice_id as noticeId
         FROM notices
-        ORDER BY created_at DESC
+        ORDER BY pinned DESC, created_at DESC
         LIMIT #{limit}
     </select>
     

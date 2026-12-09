@@ -191,6 +191,9 @@ const SupportMain = () => {
                                     className='flex justify-between items-center py-3 hover:bg-gray-50 px-2 transition cursor-pointer'
                                 >
                                     <div className="truncate">
+                                        {notice.pinned && (
+                                            <span className="text-orange-500 font-semibold mr-2">[고정]</span>
+                                        )}
                                         {notice.title}
                                     </div>
                                     <div className="text-gray-400 text-xs shrink-0 ml-4">
