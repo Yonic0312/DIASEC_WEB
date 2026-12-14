@@ -99,12 +99,10 @@
            i.category, i.content, i.is_private as isPrivate,
            i.status, i.created_at as createdAt,
            r.reply_id as rid, r.content AS answer,
-           ii.image_url as image_url,
-           pi.image_url as productImg
+           ii.image_url as image_url
         FROM inquiries i
         LEFT JOIN inquiry_replies r ON i.iid = r.iid
         LEFT JOIN product p ON i.pid = p.pid
-        LEFT JOIN product_images pi ON p.pid = pi.pid 
         LEFT JOIN inquiry_images ii ON i.iid = ii.iid
         ORDER BY i.created_at DESC;
     </select>

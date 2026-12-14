@@ -52,4 +52,6 @@ public interface MemberMapper {
     int updateNaverUid(@Param("id") String id, @Param("naverUid") String naverUid);
 
     int selectCreditById(String id);
+
+    void updateLastLogin(String id);
 }

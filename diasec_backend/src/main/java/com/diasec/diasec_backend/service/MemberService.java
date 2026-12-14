@@ -189,4 +189,9 @@ public class MemberService {
     public int selectCreditById(String id) {
         return memberMapper.selectCreditById(id);
     }
+
+    public void updateLastLogin(String id) {
+        if (id == null || id.isBlank()) return;
+        memberMapper.updateLastLogin(id);
+    }
 }

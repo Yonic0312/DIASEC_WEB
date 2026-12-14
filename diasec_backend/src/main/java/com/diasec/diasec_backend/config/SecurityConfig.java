@@ -22,6 +22,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import com.diasec.diasec_backend.security.CustomUserDetailsService;
 import com.diasec.diasec_backend.security.CustomUsernamePasswordAuthenticationFilter;
 import com.diasec.diasec_backend.security.OAuth2FailureHandler;
+import com.diasec.diasec_backend.service.MemberService;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -39,11 +40,15 @@ public class SecurityConfig {
     private final PasswordEncoder passwordEncoder;
     private final ClientRegistrationRepository clientRegistrationRepository;
     private final AuthenticationConfiguration authenticationConfiguration;
+    private final MemberService memberService;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         CustomUsernamePasswordAuthenticationFilter customFilter =
-            new CustomUsernamePasswordAuthenticationFilter(authenticationManager(authenticationConfiguration));
+            new CustomUsernamePasswordAuthenticationFilter(
+                authenticationManager(authenticationConfiguration),
+                memberService
+            );
 
         customFilter.setAuthenticationFailureHandler((request, response, exception) -> {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

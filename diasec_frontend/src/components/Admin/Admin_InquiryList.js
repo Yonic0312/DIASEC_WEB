@@ -217,9 +217,6 @@ const Admin_InquiryList = () => {
                                     <div className="text-sm text-gray-500 space-y-1 mt-1">
                                         <p><span className="font-semibold">작성자:</span> {inq.id}</p>
                                         <p><span className="font-semibold">문의 유형:</span> {categoryMap[inq.category] || inq.category}</p>
-                                        {inq.productImg ? (
-                                        <p><img src={inq.productImg} className="w-24 h-24"/></p>
-                                        ) : ('')}
                                         <p><span className="font-semibold">작성일:</span> {inq.createdAt?.slice(0, 16)}</p>
                                     </div>
                                 </div>

@@ -18,6 +18,7 @@ public class MemberVo {
     private String role;
     private int credit;
     private String createdAt;
+    private String lastLoginAt;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;

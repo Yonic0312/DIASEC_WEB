@@ -1,5 +1,6 @@
 package com.diasec.diasec_backend.security;
 
+import com.diasec.diasec_backend.service.MemberService;
 import com.diasec.diasec_backend.vo.LoginRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -21,9 +22,13 @@ import java.io.IOException;
 public class CustomUsernamePasswordAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
     private final AuthenticationManager authenticationManager;
+    private final MemberService memberService;
 
-    public CustomUsernamePasswordAuthenticationFilter(AuthenticationManager authenticationManager) {
+    public CustomUsernamePasswordAuthenticationFilter(
+            AuthenticationManager authenticationManager,
+            MemberService memberService) {
         this.authenticationManager = authenticationManager;
+        this.memberService = memberService;
         setFilterProcessesUrl("/api/member/login"); // 로그인 URL 지정
     }
 
@@ -62,6 +67,10 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
                 HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
                 SecurityContextHolder.getContext()
         );
+
+        if (authResult.getPrincipal() instanceof CustomUserDetails user) {
+            memberService.updateLastLogin(user.getUsername());
+        }
 
         // 프론트엔드에 JSON 응답 반환
         response.setStatus(HttpServletResponse.SC_OK);

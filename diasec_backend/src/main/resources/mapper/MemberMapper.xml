@@ -63,10 +63,17 @@
 
     <!-- 모든 회원 목록 가져오기 -->
     <select id="getAllMembers" resultType="com.diasec.diasec_backend.vo.MemberVo">
-        SELECT id, name, email, created_at AS createdAt, phone, role, credit
+        SELECT id, name, email, last_login_at AS lastLoginAt, created_at AS createdAt, phone, role, credit
         FROM member
         ORDER BY created_at DESC
     </select>
+
+    <!-- 로그인 시간 갱신-->
+    <update id="updateLastLogin">
+        UPDATE member
+        SET last_login_at = NOW()
+        WHERE id = #{id}
+    </update>
 
     <!-- 회원 역할 변경 -->
     <update id="updateRole">

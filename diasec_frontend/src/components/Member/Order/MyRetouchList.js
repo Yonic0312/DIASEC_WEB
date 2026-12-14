@@ -77,7 +77,7 @@ const MyRetouchList = () => {
     const [loading, setLoading] = useState(false);
 
     const canEditRequest = (row) => {
-        const editable = ['입금대기', '결제완료', '배송준비중'].includes(row.orderStatus);
+        const editable = ['입금대기', '결제완료'].includes(row.orderStatus);
         return editable && !row.previewStatus;
     };
 

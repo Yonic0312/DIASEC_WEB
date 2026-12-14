@@ -12,10 +12,10 @@ import {
 } from '../../utils/siteDiscount';
 
 const PAPER_SIZES_CM = {
-    A3: { w: 29.7, h: 42.0 },
-    A2: { w: 42.0, h: 59.4 },
-    A1: { w: 59.4, h: 84.1 },
-    A0: { w: 84.0, h: 119.0 },
+    A3: { w: 30, h: 42 },
+    A2: { w: 42, h: 59 },
+    A1: { w: 59, h: 84 },
+    A0: { w: 84, h: 119 },
 };
 
 const PriceQuoteModal = ({ 

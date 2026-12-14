@@ -76,6 +76,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         // 1) providerUid로 연결된 소셜 계정 찾기
         MemberVo linked = memberService.findByProviderUid(provider, providerUid);
         if (linked != null) {
+            memberService.updateLastLogin(linked.getId());
             return new DefaultOAuth2User(
                 Collections.singleton(new SimpleGrantedAuthority("ROLE_" + linked.getRole())),
                 userAttributes,
@@ -110,6 +111,9 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         MemberVo created = memberService.findByProviderUid(provider, providerUid);
 
         String role = (created != null && created.getRole() != null) ? created.getRole() : "USER";
+        if (created != null) {
+            memberService.updateLastLogin(created.getId());
+        }
 
         return new DefaultOAuth2User(
             Collections.singleton(new SimpleGrantedAuthority("ROLE_" + role)),

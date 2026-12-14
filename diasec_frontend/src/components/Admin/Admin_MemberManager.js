@@ -178,6 +178,18 @@ const Admin_MemberManager = () => {
         currentPage * membersPerPage
     );
 
+    const formatLastLogin = (value) => {
+        if (!value) return '-';
+        const loginDate = new Date(String(value).replace(' ', 'T'));
+        if (Number.isNaN(loginDate.getTime())) return '-';
+        const today = new Date();
+        const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const startOfLogin = new Date(loginDate.getFullYear(), loginDate.getMonth(), loginDate.getDate());
+        const diffDays = Math.round((startOfToday - startOfLogin) / (1000 * 60 * 60 * 24));
+        if (diffDays <= 0) return '오늘';
+        return `${diffDays}일전`;
+    };
+
     return(
         <div className="w-full p-6 bg-white">
             <h2 className="text-2xl font-bold mb-6 border-b pb-2">회원 목록</h2>
@@ -211,10 +223,10 @@ const Admin_MemberManager = () => {
             <table className="w-full text-sm border">
                 <thead className="bg-gray-100">
                     <tr>
+                        <th className="border p-2">최근 로그인</th>
                         <th className="border p-2">아이디</th>
                         <th className="border p-2">이름</th>
                         <th className="border p-2">이메일</th>
-                        <th className="border p-2">가입일</th>
                         <th className="border p-2">번호</th>
                         <th className="border p-2">역할</th>
                         <th className="border p-2">적립금</th>
@@ -228,10 +240,12 @@ const Admin_MemberManager = () => {
                                 setSelectedMember(member);
                                 setEditData({ ...member });
                             }}>
+                            <td className="border p-2 text-center text-blue-500">
+                                {formatLastLogin(member.lastLoginAt)}
+                            </td>
                             <td className="border p-2 text-center">{member.id}</td>
                             <td className="border p-2 text-center">{member.name}</td>
                             <td className="border p-2 text-center">{member.email}</td>
-                            <td className="border p-2 text-center">{member.createdAt?.slice(0, 10)}</td>
                             <td className="border p-2 text-center">{member.phone ? member.phone : '-'}</td>
                             <td className="border p-2 text-center">
                                 <select

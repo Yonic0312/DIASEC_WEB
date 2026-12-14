@@ -402,6 +402,7 @@ public class MemberController {
         // 연동 끝났으니 pending 제거
         session.removeAttribute("PENDING_SOCIAL");
         request.changeSessionId();
+        memberService.updateLastLogin(member.getId());
 
         // 6. SecurityContext 로그인 처리
         Authentication auth = new UsernamePasswordAuthenticationToken(
