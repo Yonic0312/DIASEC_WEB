@@ -74,7 +74,7 @@ const Admin_InquiryList = () => {
         const [answerStatus, setAnswerStatus] = useState('');
 
     const filteredInquiries = inquiries.filter(inq => {
-        const keywordMatch = inq.title.includes(searchKeyword) || inq.content.includes(searchKeyword) || inq.id.includes(searchKeyword);
+        const keywordMatch = inq.title.includes(searchKeyword) || inq.content.includes(searchKeyword) || (inq.memberName && inq.id || '').includes(searchKeyword);
         const categoryMatch = selectedCategory ? inq.category === selectedCategory : true;
         const answerMatch = 
         answerStatus === 'answered' ? !!inq.answer :

@@ -1437,7 +1437,7 @@ const OrderForm = () => {
                     flex flex-row h-[50px] items-center mt-3 mb-3 mx-3
                     text-[13px] md:text-base">
                     {/* {["무통장입금", "카드결제", "카카오페이", "실시간계좌이체"].map((method) => ( */}
-                    {["무통장입금", "카드결제"].map((method) => (
+                    {["카드결제", "무통장입금"].map((method) => (
                     <button
                         key={method}
                         ref={method === '무통장입금' ? paymentMethodRef : undefined}

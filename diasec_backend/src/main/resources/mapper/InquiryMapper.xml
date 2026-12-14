@@ -75,6 +75,7 @@
         <id property="iid" column="iid" />
         <result property="pid" column="pid"/>
         <result property="id" column="id"/>
+        <result property="memberName" column="memberName"/>
         <result property="title" column="title"/>
         <result property="productName" column="productName"/>
         <result property="category" column="category"/>
@@ -95,12 +96,13 @@
 
     <!-- 관리자 전용 전체 문의 목록 가져오기 -->
     <select id="getAllInquiries" resultMap="inquiryWithImagesMap">
-        SELECT i.iid, i.pid, i.id, i.title, p.title as productName,
+        SELECT i.iid, i.pid, i.id, m.name as memberName, i.title, p.title as productName,
            i.category, i.content, i.is_private as isPrivate,
            i.status, i.created_at as createdAt,
            r.reply_id as rid, r.content AS answer,
            ii.image_url as image_url
         FROM inquiries i
+        LEFT JOIN members m ON i.id = m.id
         LEFT JOIN inquiry_replies r ON i.iid = r.iid
         LEFT JOIN product p ON i.pid = p.pid
         LEFT JOIN inquiry_images ii ON i.iid = ii.iid

@@ -11,6 +11,7 @@ public class InquiryVo {
     private Long rid;
     private Long pid;
     private String id;
+    private String memberName;
     private String title;
     private String category;
     private String content;
