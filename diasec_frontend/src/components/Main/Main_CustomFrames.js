@@ -982,6 +982,11 @@ const Main_CustomFrames = () => {
             return;
         }
 
+        if (!retouchDraft.note?.trim()) {
+            toast.warn("요청사항을 입력해주세요.");
+            return;
+        }
+
         setCustomItems(prev =>
             prev.map(it =>
                 it.id === retouchTargetId 

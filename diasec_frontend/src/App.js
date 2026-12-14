@@ -617,6 +617,7 @@ function App() {
                     pauseOnHover
                     toastClassName="custom-toast-white"
                     bodyClassName="custom-toast-body"
+                    style={{ zIndex: 20000 }}
                 />
             </PartnerProvider>
             </SitePromoProvider>

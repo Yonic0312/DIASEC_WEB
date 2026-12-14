@@ -194,6 +194,11 @@ const MyRetouchList = () => {
             return;
         }
 
+        if (!editDraft.note?.trim()) {
+            toast.warn("요청사항을 입력해주세요.");
+            return;
+        }
+
         setActing(true);
         try {
             const res = await axios.post(

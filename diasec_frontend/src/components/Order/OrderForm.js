@@ -809,6 +809,11 @@ const OrderForm = () => {
             return;
         }
 
+        if (!retouchDraft.note?.trim()) {
+            toast.warn("요청사항을 입력해주세요.");
+            return;
+        }
+
         setItems((prev) =>
             prev.map((it, idx) => {
                 if (idx !== retouchTargetIndex) return it;

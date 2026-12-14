@@ -427,6 +427,11 @@ public class OrderController {
                 retouchNote = null;
             }
 
+            if (retouchEnabled == 1 && (retouchNote == null || retouchNote.isBlank())) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, "message", "요청사항을 입력해주세요."));
+            }
+
             boolean success = orderService.updateRetouchInfo(itemId, retouchEnabled, retouchTypes, retouchNote);
 
             return ResponseEntity.ok(Map.of("success", success));
